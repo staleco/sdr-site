@@ -10,7 +10,7 @@ const sampleKey = {
   id: "key_test_1",
   name: "macbook-cli",
   prefix: "sdr_test_····4f9a",
-  scopes: ["cli:read", "api:read"],
+  scopes: ["concepts:read", "sdr:read"],
   createdAt: "2026-12-20T00:00:00Z",
   lastUsedAt: "2026-12-24T12:00:00Z",
   expiresAt: "2027-01-19T00:00:00Z",
@@ -46,7 +46,7 @@ const sampleUsage: UsageTelemetryResponse = {
       id: "key_test_1",
       name: "macbook-cli",
       prefix: "sdr_test_····4f9a",
-      scopes: ["cli:read", "api:read"],
+      scopes: ["concepts:read", "sdr:read"],
       lastUsedAt: "2026-12-24T12:00:00Z",
       expiresAt: "2027-01-19T00:00:00Z",
       status: "active",
@@ -93,7 +93,7 @@ describe("dashboard apiClient key & usage operations", () => {
     const client = createApiClient({ fetchImpl });
 
     await expect(
-      client.createKey({ name: "  ", scopes: ["cli:read"], expiration: "30d" }),
+      client.createKey({ name: "  ", scopes: ["concepts:read"], expiration: "30d" }),
     ).rejects.toMatchObject({ status: 400, code: "invalid_request" });
     await expect(
       client.createKey({ name: "cli", scopes: [], expiration: "30d" }),
@@ -102,7 +102,7 @@ describe("dashboard apiClient key & usage operations", () => {
 
     const result = await client.createKey({
       name: "  macbook-cli  ",
-      scopes: ["cli:read", "api:read"],
+      scopes: ["concepts:read", "sdr:read"],
       expiration: "30d",
     });
     expect(result).toEqual(sampleCreated);
@@ -116,7 +116,7 @@ describe("dashboard apiClient key & usage operations", () => {
         referrerPolicy: "strict-origin",
         body: JSON.stringify({
           name: "macbook-cli",
-          scopes: ["cli:read", "api:read"],
+          scopes: ["concepts:read", "sdr:read"],
           expiration: "30d",
         }),
       }),

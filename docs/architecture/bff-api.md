@@ -127,7 +127,7 @@ backend repository.
   uncompressed `application/json` (`415`), no query string (`400`), and `<= 1,024`
   bytes (`413`) matching `{ name, scopes, expiration }`:
   - `name`: nonblank string, 1–64 characters without control newlines.
-  - `scopes`: 1–3 unique values from `cli:read`, `api:read`, `mcp:connect`.
+  - `scopes`: 1–4 unique values from `concepts:read`, `mcp:connect`, `sdr:read`, `sdr:write`.
   - `expiration`: `30d`, `90d`, `180d`, `366d`, or `never`.
   - Returns `{ data: { key, secret } }` once in memory; never cached or logged.
 - **`DELETE /api/keys/:id`** (`200`): Requires a matching `Origin` (`403`), no query

@@ -19,7 +19,7 @@ export interface HealthResponse {
 }
 
 export type AccountStatus = "waitlisted" | "active" | "inactive" | "suspended";
-export type ApiKeyScope = "cli:read" | "api:read" | "mcp:connect";
+export type ApiKeyScope = "concepts:read" | "mcp:connect" | "sdr:read" | "sdr:write";
 export type ApiKeyExpiration = "30d" | "90d" | "180d" | "366d" | "never";
 export type ApiKeyStatus = "active" | "revoked" | "expired";
 export type UsageWindowParam = "24h" | "7d" | "30d";

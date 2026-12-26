@@ -69,7 +69,7 @@ in [ADRs](decisions/README.md).
 - [x] **Access & Quota Strip (offline):** Overview, Usage, and Settings surfaces wired to `GET /api/me` and `GET /api/usage` (`503` fallback while `SDR_API` is unbound)
 - [x] **API Key Inventory (`GET /api/keys`, offline):** BFF route, `api-client` validation, and `/keys` session-scoped TanStack Query wiring (`503` fallback while `SDR_API` is unbound)
 - [x] **Mint Scoped Key (`POST /api/keys`, offline):**
-  - BFF route, `api-client` validation, and `/keys/new` non-blocking invalidation (`cli:read`, `api:read`, `mcp:connect`; `30d`, `90d`, `180d`, `366d`, `never`; `no-store` one-time secret response)
+  - BFF route, `api-client` validation, and `/keys/new` non-blocking invalidation (`concepts:read`, `mcp:connect`, `sdr:read`, `sdr:write`; `30d`, `90d`, `180d`, `366d`, `never`; `no-store` one-time secret response)
   - One-time in-memory secret reveal via component state only (never persisted to TanStack Query cache, `localStorage`, `sessionStorage`, cookies, or logs)
 - [x] **Revoke Key (`DELETE /api/keys/:id`, offline):** BFF route, `api-client` validation, and `/keys` revocation dialog + `apiKeyKeys` / `usageKeys` query invalidation
 - [x] **Usage Telemetry (`GET /api/usage?window=24h|7d|30d`, offline):** BFF route, `api-client` validation, and `/usage` + Overview window-switching queries (`24h`/`7d`/`30d` series, surface breakdown, quota, per-key totals)

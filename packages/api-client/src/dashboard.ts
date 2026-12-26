@@ -17,7 +17,12 @@ import type {
   UsageWindowParam,
 } from "./types";
 
-export const API_KEY_SCOPES: readonly ApiKeyScope[] = ["cli:read", "api:read", "mcp:connect"];
+export const API_KEY_SCOPES: readonly ApiKeyScope[] = [
+  "concepts:read",
+  "mcp:connect",
+  "sdr:read",
+  "sdr:write",
+];
 export const API_KEY_EXPIRATIONS: readonly ApiKeyExpiration[] = [
   "30d",
   "90d",

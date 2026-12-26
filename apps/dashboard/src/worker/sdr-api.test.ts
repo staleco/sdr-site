@@ -14,7 +14,7 @@ const sampleKey = {
   id: "key_test_1",
   name: "macbook-cli",
   prefix: "sdr_test_····4f9a",
-  scopes: ["cli:read", "api:read"] as const,
+  scopes: ["concepts:read", "sdr:read"] as const,
   createdAt: "2026-12-20T00:00:00Z",
   lastUsedAt: null,
   expiresAt: "2027-01-19T00:00:00Z",
@@ -50,7 +50,7 @@ const sampleUsage: UsageTelemetryResponse = {
       id: "key_test_1",
       name: "macbook-cli",
       prefix: "sdr_test_····4f9a",
-      scopes: ["cli:read", "api:read"],
+      scopes: ["concepts:read", "sdr:read"],
       lastUsedAt: null,
       expiresAt: "2027-01-19T00:00:00Z",
       status: "active",
@@ -95,7 +95,7 @@ describe("dashboard BFF SDR_API routes", () => {
         "/api/keys",
         {
           headers: { Origin: origin, "Content-Type": "application/json" },
-          body: JSON.stringify({ name: "cli", scopes: ["cli:read"], expiration: "30d" }),
+          body: JSON.stringify({ name: "cli", scopes: ["concepts:read"], expiration: "30d" }),
         },
       ],
       ["DELETE", "/api/keys/key_test_1", { headers: { Origin: origin } }],
@@ -118,7 +118,7 @@ describe("dashboard BFF SDR_API routes", () => {
         await app.request(`${origin}/api/keys`, {
           method: "POST",
           headers: { Origin: "https://other.example", "Content-Type": "application/json" },
-          body: JSON.stringify({ name: "cli", scopes: ["cli:read"], expiration: "30d" }),
+          body: JSON.stringify({ name: "cli", scopes: ["concepts:read"], expiration: "30d" }),
         })
       ).status,
     ).toBe(403);
@@ -144,7 +144,11 @@ describe("dashboard BFF SDR_API routes", () => {
         await app.request(`${origin}/api/keys`, {
           method: "POST",
           headers: { Origin: origin, "Content-Type": "application/json" },
-          body: JSON.stringify({ name: "x".repeat(2048), scopes: ["cli:read"], expiration: "30d" }),
+          body: JSON.stringify({
+            name: "x".repeat(2048),
+            scopes: ["concepts:read"],
+            expiration: "30d",
+          }),
         })
       ).status,
     ).toBe(413);
@@ -190,7 +194,7 @@ describe("dashboard BFF SDR_API routes", () => {
       headers: { Origin: origin, "Content-Type": "application/json" },
       body: JSON.stringify({
         name: "  macbook-cli  ",
-        scopes: ["cli:read", "api:read"],
+        scopes: ["concepts:read", "sdr:read"],
         expiration: "30d",
       }),
     });
@@ -198,7 +202,11 @@ describe("dashboard BFF SDR_API routes", () => {
     expect(createRes.headers.get("Cache-Control")).toBe("no-store");
     await expect(createRes.json()).resolves.toEqual({ data: sampleCreated });
     expect(fetch.mock.calls[1]?.[1]?.body).toBe(
-      JSON.stringify({ name: "macbook-cli", scopes: ["cli:read", "api:read"], expiration: "30d" }),
+      JSON.stringify({
+        name: "macbook-cli",
+        scopes: ["concepts:read", "sdr:read"],
+        expiration: "30d",
+      }),
     );
 
     const revokeRes = await app.request(`${origin}/api/keys/key_test_1`, {

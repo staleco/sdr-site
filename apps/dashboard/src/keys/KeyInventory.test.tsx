@@ -15,14 +15,14 @@ it("counts expiring keys as active and intersects status, scope, and masked pref
   expect(screen.getByText("2 slots available")).toBeVisible();
   fireEvent.click(screen.getByRole("radio", { name: "Active (3)" }));
   expect(table.getAllByRole("rowheader")).toHaveLength(3);
-  fireEvent.click(screen.getByRole("button", { name: "api:read" }));
+  fireEvent.click(screen.getByRole("button", { name: "concepts:read" }));
   expect(table.getAllByRole("rowheader")).toHaveLength(2);
   const search = screen.getByRole("searchbox");
   fireEvent.change(search, { target: { value: "  SDR_TEST_····4F9 " } });
   expect(table.getByRole("rowheader")).toHaveTextContent("macbook-go-cli");
   fireEvent.change(search, { target: { value: "CLAUDE" } });
   expect(table.getByText(/No keys match/)).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "api:read" }));
+  fireEvent.click(screen.getByRole("button", { name: "concepts:read" }));
   fireEvent.click(screen.getByRole("radio", { name: "Expiring (1)" }));
   expect(table.getByRole("rowheader")).toHaveTextContent("claude-code-mcp");
   fireEvent.change(search, { target: { value: "" } });

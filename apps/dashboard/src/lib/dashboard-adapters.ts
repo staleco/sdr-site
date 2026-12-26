@@ -30,9 +30,13 @@ const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
 });
 
 const SCOPE_OPTIONS: KeySnapshot["scopes"] = [
-  { value: "cli:read", description: "Read System Design Records from the SDR CLI." },
-  { value: "api:read", description: "Query System Design Records via the HTTP API." },
+  {
+    value: "concepts:read",
+    description: "Read catalog concepts, architectures, search, and recommendations.",
+  },
   { value: "mcp:connect", description: "Connect AI coding agents to the SDR MCP server." },
+  { value: "sdr:read", description: "Analyze, validate, and read System Design Records." },
+  { value: "sdr:write", description: "Create, update, and delete System Design Records." },
 ];
 
 const EXPIRATION_DAYS: { value: ApiKeyExpiration; label: string; days?: number }[] = [

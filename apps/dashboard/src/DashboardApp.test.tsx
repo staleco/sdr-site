@@ -339,7 +339,7 @@ it("renders live keys, mints with one-time reveal, revokes, and switches usage w
       id: "k_1",
       name: "macbook-cli",
       prefix: "sdr_test_····4f9a",
-      scopes: ["cli:read"],
+      scopes: ["concepts:read"],
       createdAt: "2026-12-20T00:00:00Z",
       lastUsedAt: "2026-12-24T11:55:00Z",
       expiresAt: "2027-01-19T00:00:00Z",

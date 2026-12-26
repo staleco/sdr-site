@@ -21,13 +21,13 @@ afterEach(() => {
 
 function configure() {
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "  Agent  " } });
-  fireEvent.click(screen.getByRole("checkbox", { name: /cli:read/ }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /concepts:read/ }));
   fireEvent.click(screen.getByRole("checkbox", { name: /mcp:connect/ }));
   fireEvent.click(screen.getByRole("radio", { name: "90 days" }));
   fireEvent.click(screen.getByRole("button", { name: "Mint API Key" }));
 }
 
-const draft = { name: "Agent", scopes: ["cli:read", "mcp:connect"], expiration: "90d" };
+const draft = { name: "Agent", scopes: ["concepts:read", "mcp:connect"], expiration: "90d" };
 const created = sampleKey(draft);
 const mint = async (input: KeyDraft) => sampleKey(input);
 
