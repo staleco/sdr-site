@@ -13,9 +13,13 @@ interface Application {
 }
 
 const localOrigins = {
-  dashboard: "http://localhost:5175",
-  admin: "http://localhost:5176",
-};
+  dashboard: ["http://localhost:5175", "http://127.0.0.1:5175"],
+  admin: ["http://localhost:5176", "http://127.0.0.1:5176"],
+} as const;
+
+function isLocalOrigin(app: Application["app"], value?: string): value is string {
+  return value !== undefined && (localOrigins[app] as readonly string[]).includes(value);
+}
 
 function isHttpsOrigin(value?: string): value is string {
   if (!value || value.length > 255 || !value.startsWith("https://")) return false;
@@ -29,15 +33,16 @@ function isHttpsOrigin(value?: string): value is string {
 
 function trustedConfig(env: ClerkBindings, { app, origin }: Application) {
   const { CLERK_ISSUER: issuer, CLERK_SECRET_KEY: secretKey, CLERK_PUBLISHABLE_KEY: key } = env;
-  if (!isHttpsOrigin(issuer) || (origin !== localOrigins[app] && !isHttpsOrigin(origin))) {
+  const local = isLocalOrigin(app, origin);
+  if (!isHttpsOrigin(issuer) || (!local && !isHttpsOrigin(origin))) {
     return null;
   }
   // This integration uses Clerk's direct Frontend API host, without a proxy or satellite.
   const mode = secretKey?.match(/^sk_(test|live)_\S+$/)?.[1];
-  if (!mode || !key || (origin === localOrigins[app] && mode !== "test")) return null;
+  if (!mode || !key || (local && mode !== "test")) return null;
   const expected = `pk_${mode}_${btoa(`${issuer.slice("https://".length)}$`)}`;
   if (key !== expected && key !== expected.replace(/=+$/, "")) return null;
-  return { issuer, origin, secretKey, publishableKey: key };
+  return { issuer, origin: origin as string, secretKey, publishableKey: key };
 }
 
 function verifiedUser(auth: SessionAuthObject, issuer: string, origin: string) {

@@ -22,7 +22,9 @@ function request(headers: HeadersInit, target = origin) {
 
 it.each([
   { app: "dashboard", origin: "http://localhost:5175" },
+  { app: "dashboard", origin: "http://127.0.0.1:5175" },
   { app: "admin", origin: "http://localhost:5176" },
+  { app: "admin", origin: "http://127.0.0.1:5176" },
 ] as const)("accepts the configured $app development origin", async (application) => {
   const userId = "user_local";
   const sessionId = "sess_local";
@@ -39,6 +41,7 @@ it.each([
 
 it.each([
   "http://localhost:5176",
+  "http://127.0.0.1:5176",
   "http://dashboard.example",
   "https://*.example",
   "https://dashboard.example/",
@@ -51,6 +54,21 @@ it.each([
   const target = URL.canParse(value) ? new URL(value).origin : origin;
   const req = request({ Authorization: "Bearer test" }, target);
   await expect(verifyClerkSession(req, env, { ...dashboard, origin: value })).resolves.toBeNull();
+  expect(authenticateRequest).not.toHaveBeenCalled();
+});
+
+it("rejects live Clerk keys on local loopback origins", async () => {
+  const liveEnv = {
+    CLERK_SECRET_KEY: "sk_live_synthetic",
+    CLERK_PUBLISHABLE_KEY: `pk_live_${btoa("clerk.example$")}`,
+    CLERK_ISSUER: "https://clerk.example",
+  };
+  for (const localOrigin of ["http://localhost:5175", "http://127.0.0.1:5175"]) {
+    const req = request({ Authorization: "Bearer test" }, localOrigin);
+    await expect(
+      verifyClerkSession(req, liveEnv, { app: "dashboard", origin: localOrigin }),
+    ).resolves.toBeNull();
+  }
   expect(authenticateRequest).not.toHaveBeenCalled();
 });
 

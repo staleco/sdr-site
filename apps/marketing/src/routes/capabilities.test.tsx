@@ -23,7 +23,7 @@ describe("CapabilitiesPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /sign in to mint scoped keys/i })).toHaveAttribute(
       "href",
-      "http://localhost:5174/sign-in",
+      "http://127.0.0.1:5177/sign-in?product=sdr&destination=dashboard",
     );
   });
 });
