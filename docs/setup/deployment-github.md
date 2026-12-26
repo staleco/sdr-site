@@ -48,10 +48,9 @@ MVP; the separate staging flow was removed and will be reintroduced after the MV
 | Application | Worker | Notes |
 | --- | --- | --- |
 | `marketing` | `sdr-marketing` | Static site on `https://sdr.staleco.com`; intake and analytics default to `false` unless enabled in `sdr-production` variables. |
-| `email` | `sdr-email` | Blocked while `WAITLIST_DB` has the placeholder ID; provision `sdr-waitlist` D1, migrations and runtime switches first. |
-| `accounts` | `sdr-accounts` | Static Clerk SPA. Requires [sign-in settings](#staging-sign-in-settings) in `sdr-production`. |
-| `dashboard` | `sdr-dashboard` | Session BFF and portal. Requires production Clerk secrets on Cloudflare. |
-| `admin` | `sdr-admin` | Admin SPA and BFF. Requires Admin secrets, Cloudflare Access and `WAITLIST_ADMIN` → `sdr-email`. |
+| `email` | `sdr-email` | Uses provisioned `sdr-waitlist` D1 (`migrations/0001`–`0004` applied); confirm `TURNSTILE_SECRET` and runtime pause switches before publishing. |
+| `dashboard` | `sdr-dashboard` | Session BFF and portal. Requires production Clerk secrets on Cloudflare and `VITE_ACCOUNTS_URL=https://auth.staleco.com`. |
+| `admin` | `sdr-admin` | Admin SPA and BFF. Requires Admin secrets, Cloudflare Access on `admin.sdr.staleco.com`, and `WAITLIST_ADMIN` → `sdr-email`. |
 
 Publishing a Worker does not attach a Custom Domain or Access policy automatically. Domain
 assignment, Access and D1 migrations are separate operations. Email deployments include
@@ -82,8 +81,8 @@ Under **Environment variables** in `sdr-production`, configure optional Marketin
 | `VITE_WAITLIST_INTAKE` | `false` (enable only after launch checks pass) |
 | `VITE_TURNSTILE_SITE_KEY` | Public site key from the managed Turnstile widget (optional while intake is off) |
 | `VITE_WAITLIST_ANALYTICS` | `false` |
-| `VITE_ACCOUNTS_URL` | Optional `https://accounts.sdr.staleco.com` once sign-in is live |
-| `VITE_DOCS_URL` | Optional external HTTPS docs origin |
+| `VITE_ACCOUNTS_URL` | Optional `https://auth.staleco.com` once sign-in is live |
+| `VITE_DOCS_URL` | Optional external/path docs URL (e.g. `https://sdr.staleco.com/docs`) |
 
 Marketing always compiles with `VITE_WAITLIST_ORIGIN=https://sdr.staleco.com`. Neither Email
 build receives Marketing inputs. All `VITE_*` values are public; store `TURNSTILE_SECRET` only
@@ -93,16 +92,14 @@ on the [Email Worker](deployment-cloudflare.md#waitlist-runtime-settings).
 
 *(Heading kept for link stability; applies to `sdr-production` until staging returns post-MVP.)*
 
-Set the following **environment variables** in `sdr-production` before deploying `accounts`,
-`dashboard`, or `admin`. Use exact origins without paths or trailing slashes:
+Set the following **environment variables** in `sdr-production` before deploying
+`dashboard` or `admin`. Use exact origins without paths or trailing slashes:
 
 | Variable | Value | Build |
 | --- | --- | --- |
-| `VITE_CLERK_PUBLISHABLE_KEY` | Publishable key for the Clerk instance | Accounts, Dashboard and Admin |
-| `VITE_MARKETING_URL` | `https://sdr.staleco.com` | Accounts and Dashboard |
-| `VITE_DASHBOARD_URL` | `https://dashboard.sdr.staleco.com` | Accounts |
-| `VITE_ADMIN_URL` | `https://admin.sdr.staleco.com` | Accounts |
-| `VITE_ACCOUNTS_URL` | `https://accounts.sdr.staleco.com` | Dashboard and Admin |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Publishable key for the shared `staleco.com` Clerk instance | Dashboard and Admin |
+| `VITE_MARKETING_URL` | `https://sdr.staleco.com` | Dashboard |
+| `VITE_ACCOUNTS_URL` | `https://auth.staleco.com` | Dashboard and Admin |
 
 The [build checks](../../apps/email/scripts/deployment.ts) reject missing inputs,
 unexpected origins and keys without a Clerk publishable-key format. Confirm the Clerk instance
@@ -169,10 +166,9 @@ optional account policy links because the published policies cover only the wait
 4. Dashboard and Admin builds verify the generated Worker name, API routing, secret
    declarations, logging, exposure settings, `_headers` CSP rules, and Admin's
    `WAITLIST_ADMIN` → `sdr-email` binding.
-5. Run the Email workspace's installed Wrangler in the selected app directory. Marketing,
-   Email, and Accounts publish from their source `wrangler.jsonc`. Dashboard and Admin
-   publish `dist/sdr_dashboard/wrangler.json` and `dist/sdr_admin/wrangler.json`
-   respectively.
+5. Run the Email workspace's installed Wrangler in the selected app directory. Marketing and
+   Email publish from their source `wrangler.jsonc`. Dashboard and Admin publish
+   `dist/sdr_dashboard/wrangler.json` and `dist/sdr_admin/wrangler.json` respectively.
 
 The workflow serializes deployments without canceling a running publish. Preflight has a
 two-minute timeout and deployment has 15 minutes. The runner uses Linux; local `workerd`

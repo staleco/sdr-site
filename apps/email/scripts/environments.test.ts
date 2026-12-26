@@ -124,21 +124,21 @@ it.each([
   ).toThrow(variable);
 });
 
-it("blocks Email deployment while WAITLIST_DB has the placeholder database ID", () => {
-  expect(() => deploymentWorker("email")).toThrow("sdr-waitlist");
-  const provisioned = {
+it("requires a configured sdr-waitlist database ID and blocks placeholder or missing bindings", () => {
+  expect(deploymentWorker("email")).toBe("sdr-email");
+  const placeholder = {
     ...workers.email,
     d1_databases: [
       {
         binding: "WAITLIST_DB",
         database_name: "sdr-waitlist",
-        database_id: "11111111-2222-3333-4444-555555555555",
+        database_id: "00000000-0000-0000-0000-000000000000",
         migrations_dir: "migrations",
       },
     ],
   };
-  expect(deploymentWorker("email", () => provisioned)).toBe("sdr-email");
-  expect(() => deploymentWorker("email", () => ({ ...provisioned, d1_databases: [] }))).toThrow(
+  expect(() => deploymentWorker("email", () => placeholder)).toThrow("sdr-waitlist");
+  expect(() => deploymentWorker("email", () => ({ ...workers.email, d1_databases: [] }))).toThrow(
     "sdr-waitlist",
   );
 });
