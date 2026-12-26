@@ -1,15 +1,17 @@
 # SDR Website Feature Matrix (Release-Gated)
 
-This document tracks features across **SDR Website** (`apps/marketing`, `apps/email`, `apps/accounts`,
-`apps/dashboard`, and `apps/admin`) gated by target release. Implementation sequencing lives in
-[Roadmap](roadmap.md); durable technical decisions live in [ADRs](decisions/README.md).
+This document tracks features across **SDR Website** (`apps/marketing`, `apps/email`,
+`apps/dashboard`, and `apps/admin`) gated by target release. Sign-in and shared identity
+management live in the external `staleco/auth` service (`https://auth.staleco.com`).
+Implementation sequencing lives in [Roadmap](roadmap.md); durable technical decisions live
+in [ADRs](decisions/README.md).
 
 ## Release Gates
 
 | Release | Milestone | Target Scope |
 | ------- | --------- | ------------ |
 | `v0.1`  | Public Marketing & Waitlist | Static marketing site (`apps/marketing`), Figma-synced Website design tokens, waitlist intake |
-| `v0.2`  | Auth, Dashboard Gating & Admin | Clerk auth SPA (`apps/accounts`), `apps/dashboard` `GET /api/me` + gates, `apps/admin` waitlist ops |
+| `v0.2`  | Auth, Dashboard Gating & Admin | `staleco/auth` named-return integration, `apps/dashboard` `GET /api/me` + gates, `apps/admin` waitlist ops |
 | `v0.3`  | API Keys & Usage Telemetry | Scoped key minting/revocation (`/api/keys`), one-time reveal, aggregated telemetry (`/api/usage`) |
 | `v1.0`  | Production Hardening | End-to-end verification, security headers, custom domains, Cloudflare Workers rollout |
 | `Post-v1` | Future Capabilities | Deferred features requiring separate ADRs before implementation |
@@ -40,28 +42,25 @@ This document tracks features across **SDR Website** (`apps/marketing`, `apps/em
 - [ ] **Public intake blocked:** meet the [production launch criteria](setup/waitlist-readiness.md#production-activation) and verify the authorized production lifecycle
 - [x] Public capabilities & optional external documentation handoff (`Docs ↗` via `VITE_DOCS_URL` with `/capabilities` fallback and consented `marketing_docs_clicked`, plus `Sign In` via `VITE_ACCOUNTS_URL`)
 
-## `v0.2` — Auth, Dashboard Gating & Admin (`apps/accounts`, `apps/dashboard`, `apps/admin`)
+## `v0.2` — Auth, Dashboard Gating & Admin (`apps/dashboard`, `apps/admin`)
 
-- [x] Dedicated static Clerk Auth SPA (`apps/accounts`) with origin-allowlisted post-login redirects
+- [x] Shared `staleco/auth` v1 named-return integration (`sdr` and `sdr-admin`) across Dashboard, Admin, and Marketing; removed unreleased `apps/accounts` SPA per [ADR-0015](decisions/0015-shared-authentication.md)
 - [x] Thin Web-standard Hono BFF Workers (`apps/dashboard` `GET /api/health` & `/api/me`; `apps/admin` `GET /api/health` & `/api/admin/me`)
-- [x] Clerk sign-in, sign-up, and signed-in account menu in `apps/accounts`
 - [x] [Dashboard root guard](../apps/dashboard/src/routes/__root.tsx) checks the Clerk session before loading protected routes
 - [x] `GET /api/me` integration with `SDR_API` over Cloudflare Service Binding (offline): enriches `{ userId, account }` when bound and returns `{ userId }` while unbound
 - [x] Fail-closed non-active account gates in `apps/dashboard` (offline): gates `waitlisted`, `inactive`, and `suspended` accounts from `GET /api/me` before child routes
 - [ ] Confirm upstream `SDR` backend `/internal/accounts/me` contract and verify live `SDR_API` membership gating in production
-- [x] [Dashboard Settings and Accounts identity management](architecture/overview.md#settings-and-identity-management) screens
+- [x] [Dashboard Settings and identity summaries](architecture/overview.md#settings-and-identity-management) linking profile, provider, security, and session actions to `staleco/auth` `/manage`
 - [ ] Verify live identity changes, reverification and OAuth returns; connect SDR account deletion after the backend contract is available
 - [x] [Admin waitlist management](architecture/overview.md#waitlist-administration) with server-side authorization, optional invitations, double opt-in and removal
-- [x] [Manual production workflow](setup/deployment-github.md#deployment-choices) for Marketing, Email, Accounts, Dashboard and Admin with origin checks, header audits, and generated Worker validation for both BFFs (staging removed for MVP; returning post-MVP)
-- [x] Document the [B1 integration review](setup/shared-auth-readiness.md) and [proposed ownership boundaries](decisions/0015-shared-authentication.md)
+- [x] [Manual production workflow](setup/deployment-github.md#deployment-choices) for Marketing, Email, Dashboard and Admin with `https://auth.staleco.com` origin checks, header audits, and generated Worker validation for both BFFs (staging removed for MVP; returning post-MVP)
+- [x] Document the [B1 integration review](setup/shared-auth-readiness.md) and accept [ADR-0015](decisions/0015-shared-authentication.md)
 - [x] [B2.1](setup/shared-auth-readiness.md#offline-acceptance): check matching Clerk user and session claims in both Workers and return non-cacheable identity responses
 - [x] [B2.2](setup/shared-auth-readiness.md#offline-acceptance): upgrade both Workers to Clerk backend 3.41.0 and verify session-only authentication offline
 - [x] [B2.3](setup/shared-auth-readiness.md#offline-acceptance): require the configured issuer and each Worker's own origin, and reject ambiguous credentials
-- [x] [B2.4 (offline)](setup/shared-auth-readiness.md#offline-acceptance): verify JWKS key rotation, bounded retries, pending-request session cancellation, link contracts and Marketing waitlist independence; live revocation delay remains a staging check
-- [ ] Agree on named destinations, isolated environments and revocation policy with `staleco/auth`. SDR-specific Clerk DNS activation and authentication Worker provisioning are paused.
-- [ ] Implement and [verify shared sign-in](setup/shared-auth-readiness.md#offline-acceptance), identity management and independent BFF authorization
-- [ ] Validate [staging handoffs](setup/shared-auth-readiness.md#controlled-staging), Admin Access and the environment-matched [waitlist binding](setup/waitlist-readiness.md#staging-authentication)
-- [ ] Complete [production migration and rollback checks](setup/shared-auth-readiness.md#production-and-retirement) before retiring `apps/accounts`
+- [x] [B2.4 (offline)](setup/shared-auth-readiness.md#offline-acceptance): verify JWKS key rotation, bounded retries, pending-request session cancellation, link contracts and Marketing waitlist independence; live revocation delay remains a live check
+- [x] Agree on v1 named destinations (`sdr`, `sdr-admin`), `127.0.0.1` local origins, and `https://auth.staleco.com` production origin, and implement offline B3/B4 link builders and Settings handoff
+- [ ] Enable `sdr` and `sdr-admin` in `staleco/auth`'s runtime registry and validate live Dashboard, Admin (behind Access), and Marketing handoffs
 - [x] [Admin account status controls (offline)](architecture/overview.md#admin-account-status-controls) at `/accounts` with `POST /api/admin/accounts/search` and `POST /api/admin/accounts/status` (`503` fallback while `SDR_API` is unbound)
 - [ ] Verify Cloudflare Access and private waitlist binding in production; confirm upstream `SDR` backend `/internal/admin/accounts/*` contract and live `SDR_API` binding before activating account status controls
 

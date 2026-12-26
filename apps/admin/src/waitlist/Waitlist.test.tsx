@@ -51,7 +51,7 @@ it("denies mismatched identities and only redirects to a known admin path", asyn
     requireAdmin({ queryClient, userId: null }, "//other.example"),
   ).rejects.toMatchObject({
     options: {
-      href: expect.stringContaining(`redirect_url=${encodeURIComponent(`${location.origin}/`)}`),
+      href: expect.stringContaining("product=sdr-admin&destination=home"),
     },
   });
   expect(me).not.toHaveBeenCalled();
@@ -127,7 +127,7 @@ it("keeps searches in memory, resets pagination and hides results on loss of acc
   expect(screen.queryByRole("searchbox")).toBeNull();
   expect(screen.getByRole("link", { name: "Sign in again" })).toHaveAttribute(
     "href",
-    expect.stringContaining(`redirect_url=${encodeURIComponent(`${location.origin}/waitlist`)}`),
+    expect.stringContaining("product=sdr-admin&destination=waitlist"),
   );
 });
 

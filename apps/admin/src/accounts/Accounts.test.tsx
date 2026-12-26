@@ -187,6 +187,6 @@ it("reports mutation errors and offers sign-in recovery on 401/403", async () =>
   const signInLink = await screen.findByRole("link", { name: "Sign in again" });
   expect(signInLink).toHaveAttribute(
     "href",
-    `https://accounts.example.test/sign-in?redirect_url=${encodeURIComponent(`${location.origin}/accounts`)}`,
+    "https://accounts.example.test/sign-in?product=sdr-admin&destination=accounts",
   );
 });

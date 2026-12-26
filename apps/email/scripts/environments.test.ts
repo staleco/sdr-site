@@ -14,28 +14,25 @@ const workers = {
   admin: readWorker("admin"),
   dashboard: readWorker("dashboard"),
   email: readWorker("email"),
-  accounts: readWorker("accounts"),
   marketing: readWorker("marketing"),
 };
 
 const prodHost = "sdr.staleco.com";
-const authApps = ["accounts", "dashboard", "admin"] as const;
+const authApps = ["dashboard", "admin"] as const;
 const authInputs = {
   VITE_CLERK_PUBLISHABLE_KEY: "pk_test_synthetic",
   VITE_MARKETING_URL: `https://${prodHost}`,
-  VITE_ADMIN_URL: `https://admin.${prodHost}`,
-  VITE_DASHBOARD_URL: `https://dashboard.${prodHost}`,
-  VITE_ACCOUNTS_URL: `https://accounts.${prodHost}`,
+  VITE_ACCOUNTS_URL: "https://auth.staleco.com",
 };
 
 it("selects the requested Worker and rejects unexpected Worker names or preview URLs", () => {
   expect(deploymentWorker("marketing")).toBe("sdr-marketing");
-  expect(deploymentWorker("accounts")).toBe("sdr-accounts");
   expect(deploymentWorker("dashboard")).toBe("sdr-dashboard");
   expect(deploymentWorker("admin")).toBe("sdr-admin");
-  expect(() => deploymentWorker("marketing", () => workers.accounts)).toThrow(
+  expect(() => deploymentWorker("marketing", () => workers.dashboard)).toThrow(
     "Expected Worker sdr-marketing",
   );
+  expect(() => deploymentWorker("accounts")).toThrow("Invalid deployment application");
   for (const app of ["marketing", ...authApps] as const) {
     for (const override of [{ workers_dev: true }, { preview_urls: true }]) {
       expect(() => deploymentWorker(app, () => ({ ...workers[app], ...override }))).toThrow(
@@ -80,7 +77,7 @@ it("rejects an Admin build missing its Email binding or API protections", () => 
   ).toThrow("WAITLIST_ADMIN");
   expect(() => check({ services: [] })).toThrow("WAITLIST_ADMIN");
   expect(() => check({ services: undefined })).toThrow("WAITLIST_ADMIN");
-  expect(() => check({ assets: workers.accounts.assets })).toThrow("API routing");
+  expect(() => check({ assets: workers.marketing.assets })).toThrow("API routing");
   expect(() => check({ secrets: workers.email.secrets })).toThrow("required secrets");
 });
 
@@ -98,7 +95,7 @@ it("isolates Dashboard from unexpected bindings and enforces required secrets", 
   ]);
   expect(() => checkDashboard({ services: workers.admin.services })).toThrow("Service Bindings");
   expect(() => checkDashboard({ d1_databases: workers.email.d1_databases })).toThrow("D1");
-  expect(() => checkDashboard({ assets: workers.accounts.assets })).toThrow("API routing");
+  expect(() => checkDashboard({ assets: workers.marketing.assets })).toThrow("API routing");
   expect(() => checkDashboard({ secrets: workers.email.secrets })).toThrow("required secrets");
   expect(() =>
     checkDashboard({ observability: { ...workers.dashboard.observability, enabled: true } }),
@@ -115,9 +112,6 @@ it.each(authApps)("requires a public Clerk key for %s", (app) => {
 });
 
 it.each([
-  ["accounts", "VITE_DASHBOARD_URL"],
-  ["accounts", "VITE_ADMIN_URL"],
-  ["accounts", "VITE_MARKETING_URL"],
   ["dashboard", "VITE_ACCOUNTS_URL"],
   ["dashboard", "VITE_MARKETING_URL"],
   ["admin", "VITE_ACCOUNTS_URL"],
@@ -216,7 +210,6 @@ it("validates built static asset security headers and rejects dev or incomplete 
 
   expect(() => checkAssetHeaders(validClerk, "dashboard")).not.toThrow();
   expect(() => checkAssetHeaders(validClerk, "admin")).not.toThrow();
-  expect(() => checkAssetHeaders(validClerk, "accounts")).not.toThrow();
   expect(() => checkAssetHeaders(validMarketing, "marketing")).not.toThrow();
   expect(() => checkAssetHeaders(missingFapi, "dashboard")).toThrow("Clerk FAPI origin");
   expect(() => checkAssetHeaders(validClerk, "marketing")).toThrow("no-referrer rule");
@@ -253,7 +246,7 @@ it("audits built client bundles for headers, asset completeness, and secret/inte
     expect(() => checkBundleHygiene(dir, "admin")).toThrow("sdr-api.internal");
 
     writeFileSync(join(dir, "assets", "app.js"), "const c = 'https://x.clerk.accounts.dev';");
-    expect(() => checkBundleHygiene(dir, "accounts")).toThrow("clerk.accounts.dev");
+    expect(() => checkBundleHygiene(dir, "dashboard")).toThrow("clerk.accounts.dev");
 
     rmSync(join(dir, "assets", "app.js"));
     expect(() => checkBundleHygiene(dir, "dashboard")).toThrow("missing expected HTML or JS");

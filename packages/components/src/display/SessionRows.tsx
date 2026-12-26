@@ -46,7 +46,7 @@ export function SessionRows<T extends DeviceSession>({
 }: {
   sessions: readonly T[];
   currentId: string;
-  onRevoke: (session: T) => void;
+  onRevoke?: (session: T) => void;
   concise?: boolean;
   disabled?: boolean;
 }) {
@@ -62,7 +62,7 @@ export function SessionRows<T extends DeviceSession>({
       >
         {current ? (
           <span className={styles.current}>This device</span>
-        ) : (
+        ) : onRevoke ? (
           <button
             type="button"
             disabled={disabled}
@@ -72,7 +72,7 @@ export function SessionRows<T extends DeviceSession>({
           >
             Revoke
           </button>
-        )}
+        ) : null}
       </DataRow>
     );
   });

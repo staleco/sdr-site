@@ -30,45 +30,84 @@ export function resolveAccountsUrl(
   rawValue: string | undefined = import.meta.env.VITE_ACCOUNTS_URL,
 ) {
   const parsed = deployedUrl(rawValue);
-  if (!parsed) return import.meta.env.DEV ? "http://localhost:5174" : undefined;
+  if (!parsed) return import.meta.env.DEV ? "http://127.0.0.1:5177" : undefined;
   return parsed.origin + parsed.pathname.replace(/\/+$/, "");
 }
 
 export type AccountView =
   | "profile"
   | "security"
+  | "emails"
+  | "providers"
+  | "password"
   | "mfa"
   | "sessions"
   | "github"
-  | "google"
-  | "providers";
+  | "google";
+
+type AuthManageView =
+  | "profile"
+  | "security"
+  | "emails"
+  | "providers"
+  | "password"
+  | "mfa"
+  | "sessions";
+
+export type DashboardDestination = "dashboard" | "settings" | "keys" | "usage";
+
+function toAuthManageView(view: AccountView): AuthManageView {
+  return view === "github" || view === "google" ? "providers" : view;
+}
+
+export function dashboardDestination(pathname: string): DashboardDestination {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  switch (normalized) {
+    case "/settings":
+      return "settings";
+    case "/keys":
+    case "/keys/new":
+      return "keys";
+    case "/usage":
+      return "usage";
+    default:
+      return "dashboard";
+  }
+}
 
 export function manageUrl(view: AccountView, theme: "dark" | "light" | "system") {
   const base = resolveAccountsUrl();
   if (!base) return;
-  return `${base}/manage?${new URLSearchParams({ view, theme })}`;
+  const params = new URLSearchParams({
+    view: toAuthManageView(view),
+    product: "sdr",
+    destination: "settings",
+    theme,
+  });
+  return `${base}/manage?${params}`;
 }
 
-export function dashboardSignInUrl(pathname: string, hash: string) {
-  const target = new URL(window.location.origin);
-  target.pathname = pathname;
-  if (hash === "keys" || hash === "usage") target.hash = hash;
-  return buildAccountsSignInUrl(target.href);
+export function dashboardSignInUrl(pathname: string) {
+  return buildAccountsSignInUrl(dashboardDestination(pathname));
 }
 
 export function documentationUrl() {
   const base =
-    import.meta.env.VITE_MARKETING_URL || (import.meta.env.DEV ? "http://localhost:5173" : "");
+    import.meta.env.VITE_MARKETING_URL || (import.meta.env.DEV ? "http://127.0.0.1:5173" : "");
   const url = deployedUrl(base);
   return url && new URL("/capabilities", url).href;
 }
 
-export function buildAccountsSignInUrl(redirectTarget?: string, rawBase?: string): string {
+export function buildAccountsSignInUrl(
+  destination?: DashboardDestination,
+  rawBase?: string,
+): string {
   const base = resolveAccountsUrl(rawBase);
   if (!base) throw new Error("Dashboard sign-in is not configured");
   const signInUrl = new URL(`${base}/sign-in`);
-  if (redirectTarget) {
-    signInUrl.searchParams.set("redirect_url", redirectTarget);
+  if (destination) {
+    signInUrl.searchParams.set("product", "sdr");
+    signInUrl.searchParams.set("destination", destination);
   }
   return signInUrl.toString();
 }

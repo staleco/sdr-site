@@ -1,6 +1,6 @@
 # 0007: Split Auth (`apps/accounts`), User Portal (`apps/dashboard`), and Internal Admin (`apps/admin`)
 
-- **Status:** Superseded in part by [0013](0013-public-waitlist-administration.md) for waitlist approval
+- **Status:** Superseded in part by [0013](0013-public-waitlist-administration.md) for waitlist approval and [0015](0015-shared-authentication.md) for `apps/accounts` (removed in favor of `staleco/auth`)
 - **Date:** 2026-12-20
 
 ## Context

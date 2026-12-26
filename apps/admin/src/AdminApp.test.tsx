@@ -89,7 +89,7 @@ it.each([
   expect(adminApiClient.searchWaitlist).not.toHaveBeenCalled();
   expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
     "href",
-    `https://accounts.example.test/sign-in?redirect_url=${encodeURIComponent(`${location.origin}/waitlist`)}`,
+    "https://accounts.example.test/sign-in?product=sdr-admin&destination=waitlist",
   );
 });
 
@@ -234,7 +234,7 @@ it("guards /accounts with safe return URL and navigates from Operations", async 
   expect(adminApiClient.searchAccounts).not.toHaveBeenCalled();
   expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
     "href",
-    `https://accounts.example.test/sign-in?redirect_url=${encodeURIComponent(`${location.origin}/accounts`)}`,
+    "https://accounts.example.test/sign-in?product=sdr-admin&destination=accounts",
   );
 
   history.replaceState(null, "", "/");

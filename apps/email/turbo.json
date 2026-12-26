@@ -4,7 +4,6 @@
     "test": {
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/apps/accounts/wrangler.jsonc",
         "$TURBO_ROOT$/apps/admin/wrangler.jsonc",
         "$TURBO_ROOT$/apps/marketing/wrangler.jsonc"
       ]

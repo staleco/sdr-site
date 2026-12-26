@@ -13,12 +13,12 @@ const DISALLOWED_CLIENT_MARKERS = [
 
 const SCANNED_ASSET_EXTENSIONS = new Set([".js", ".mjs", ".html", ".css"]);
 
-type AuthApp = "accounts" | "dashboard" | "admin";
+type AuthApp = "dashboard" | "admin";
 type DeployApp = "marketing" | "email" | AuthApp;
 type WorkerConfig = ReturnType<typeof readWorker>;
 
 function isAuthApp(app: string | undefined): app is AuthApp {
-  return app === "accounts" || app === "dashboard" || app === "admin";
+  return app === "dashboard" || app === "admin";
 }
 
 // Use the same source configuration as Wrangler deploy.
@@ -82,16 +82,11 @@ export function checkAuthBuild(app: string | undefined, env: NodeJS.ProcessEnv) 
     throw new Error("Set VITE_CLERK_PUBLISHABLE_KEY to a valid Clerk publishable key");
   }
   const host = "sdr.staleco.com";
-  const accounts = `https://accounts.${host}`;
+  const auth = "https://auth.staleco.com";
   const marketing = `https://${host}`;
   const origins = {
-    accounts: {
-      VITE_DASHBOARD_URL: `https://dashboard.${host}`,
-      VITE_ADMIN_URL: `https://admin.${host}`,
-      VITE_MARKETING_URL: marketing,
-    },
-    dashboard: { VITE_ACCOUNTS_URL: accounts, VITE_MARKETING_URL: marketing },
-    admin: { VITE_ACCOUNTS_URL: accounts },
+    dashboard: { VITE_ACCOUNTS_URL: auth, VITE_MARKETING_URL: marketing },
+    admin: { VITE_ACCOUNTS_URL: auth },
   };
   for (const [key, origin] of Object.entries(origins[app])) {
     if (env[key] !== origin) throw new Error(`Set ${key} to ${origin}`);
@@ -140,7 +135,7 @@ export function checkAssetHeaders(contents: string, app?: "marketing" | AuthApp)
   if (contents.includes("unsafe-eval") || contents.includes("clerk.accounts.dev")) {
     throw new Error("Built _headers contains disallowed development CSP directives");
   }
-  if (app === "accounts" || app === "dashboard" || app === "admin") {
+  if (app === "dashboard" || app === "admin") {
     const fapiMatch =
       /script-src 'self' (https:\/\/[a-z0-9.-]+) https:\/\/challenges\.cloudflare\.com/.exec(
         contents,
@@ -198,7 +193,6 @@ function main() {
   if (process.argv[2] === "--check-hardening") {
     const bundles: readonly ["marketing" | AuthApp, string][] = [
       ["marketing", "../../marketing/dist"],
-      ["accounts", "../../accounts/dist"],
       ["dashboard", "../../dashboard/dist/client"],
       ["admin", "../../admin/dist/client"],
     ];
@@ -211,7 +205,7 @@ function main() {
     return checkAuthBuild(APPLICATION, process.env);
   }
   if (process.argv[2] === "--check-static-headers") {
-    if (APPLICATION !== "marketing" && APPLICATION !== "accounts") {
+    if (APPLICATION !== "marketing") {
       throw new Error("Expected static SPA build");
     }
     const headersPath = resolve(import.meta.dirname, `../../${APPLICATION}/dist/_headers`);

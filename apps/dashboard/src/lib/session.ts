@@ -34,10 +34,10 @@ export function sessionQuery({ userId, sessionId }: Session) {
 
 export async function requireSession(
   { session, queryClient }: DashboardRouterContext,
-  location: { pathname: string; hash: string },
+  location: { pathname: string },
 ) {
   if (!session) {
-    throw redirect({ href: dashboardSignInUrl(location.pathname, location.hash) });
+    throw redirect({ href: dashboardSignInUrl(location.pathname) });
   }
   try {
     await queryClient.fetchQuery(sessionQuery(session));

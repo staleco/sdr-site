@@ -61,13 +61,12 @@ describe("security-headers", () => {
     ).toBe("https://us.i.posthog.com");
   });
 
-  it("scopes Clerk FAPI hosts and blob image support per authenticated app", () => {
+  it("scopes Clerk FAPI hosts per authenticated app", () => {
     const key = `pk_test_${btoa("clerk.staging.sdr.staleco.com$")}`;
-    const accountsCsp = buildCsp("accounts", { VITE_CLERK_PUBLISHABLE_KEY: key });
     const dashboardCsp = buildCsp("dashboard", { VITE_CLERK_PUBLISHABLE_KEY: key });
     const adminCsp = buildCsp("admin", { VITE_CLERK_PUBLISHABLE_KEY: key });
 
-    for (const csp of [accountsCsp, dashboardCsp, adminCsp]) {
+    for (const csp of [dashboardCsp, adminCsp]) {
       expect(csp).toContain("https://clerk.staging.sdr.staleco.com");
       expect(csp).toContain("https://*.protect.clerk.com:*");
       expect(csp).toContain("worker-src 'self' blob:");
@@ -76,13 +75,12 @@ describe("security-headers", () => {
       expect(csp).not.toContain("unsafe-eval");
     }
 
-    expect(accountsCsp).toContain("img-src 'self' data: blob: https://img.clerk.com");
     expect(dashboardCsp).toContain("img-src 'self' data: https://img.clerk.com");
     expect(adminCsp).toContain("img-src 'self' data: https://img.clerk.com");
   });
 
   it("renders valid Cloudflare _headers rules within line limits and detaches referrer on private marketing routes", () => {
-    for (const app of ["marketing", "accounts", "dashboard", "admin"] as const) {
+    for (const app of ["marketing", "dashboard", "admin"] as const) {
       const output = renderAssetHeaders(app, {
         VITE_WAITLIST_INTAKE: "true",
         VITE_WAITLIST_ANALYTICS: "true",

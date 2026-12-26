@@ -1,6 +1,6 @@
 import { type Plugin, type ResolvedConfig, loadEnv } from "vite";
 
-export type SecurityHeadersApp = "marketing" | "accounts" | "dashboard" | "admin";
+export type SecurityHeadersApp = "marketing" | "dashboard" | "admin";
 
 const POSTHOG_INGEST_ORIGINS = {
   eu: "https://eu.i.posthog.com",
@@ -74,10 +74,7 @@ export function buildCsp(
   const connectSrc = fapi
     ? `'self' ${fapi} https://*.protect.clerk.com:*`
     : "'self' https://*.protect.clerk.com:*";
-  const imgSrc =
-    app === "accounts"
-      ? "'self' data: blob: https://img.clerk.com"
-      : "'self' data: https://img.clerk.com";
+  const imgSrc = "'self' data: https://img.clerk.com";
 
   return [
     "default-src 'self'",

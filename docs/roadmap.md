@@ -75,12 +75,15 @@
 
 ## Phase 3 — Clerk Auth & Account Profile (In Progress)
 
-- Implemented Clerk sign-in, sign-up, the account menu, and allowlisted return URLs in `apps/accounts`.
+- Removed the unreleased `apps/accounts` SPA per [ADR-0015](decisions/0015-shared-authentication.md)
+  in favor of `staleco/auth` (`https://auth.staleco.com`, local `http://127.0.0.1:5177`).
 - Implemented the responsive Dashboard shell and Overview at `/`. The root `beforeLoad` guard
-  sends signed-out users to Accounts and verifies Clerk identity via `/api/me`. The router and
-  query cache are scoped to the current session. Live cross-subdomain handoff still needs verification.
-- Implemented [Settings and identity management](architecture/overview.md#settings-and-identity-management)
-  at `/settings` and Accounts `/manage`. Verify live Clerk actions, reverification and OAuth returns.
+  sends signed-out users to `staleco/auth` with named `sdr` destinations and verifies Clerk identity
+  via `/api/me`. The router and query cache are scoped to the current session. Live cross-subdomain
+  handoff still needs verification after `sdr` and `sdr-admin` are enabled in `staleco/auth`'s registry.
+- Implemented [Settings and identity summaries](architecture/overview.md#settings-and-identity-management)
+  at `/settings` linking profile, provider, security, and session actions to `staleco/auth` `/manage`.
+  Verify live Clerk actions, reverification and OAuth returns.
 - Connect SDR workspace status, limits and deletion after the backend contracts are confirmed.
   Active and restricted workspace examples use synthetic inputs only in tests.
 - Wire account provisioning in `apps/dashboard` through the `SDR_API` Cloudflare Service Binding.
@@ -93,19 +96,18 @@
 
 ### Shared authentication migration
 
-[ADR-0015](decisions/0015-shared-authentication.md) proposes using `staleco/auth` for
-identity while SDR retains product authorization. Keep [Accounts](decisions/0007-split-accounts-dashboard-and-admin-apps.md)
-intact. SDR-specific Clerk DNS activation and authentication Worker provisioning are paused.
+[ADR-0015](decisions/0015-shared-authentication.md) is accepted: `staleco/auth` owns
+sign-in and identity management while SDR retains product authorization. The unreleased
+`apps/accounts` SPA has been removed.
 
 | Phase | Outcome and dependency |
 | --- | --- |
-| B1 — Contract review | [SDR inventory and candidate returns](setup/shared-auth-readiness.md) documented. Registry entries, session policy and domains still need agreement. |
-| B2 — Server verification | [B2.1–B2.4 and offline acceptance verified](setup/shared-auth-readiness.md#offline-acceptance): both Workers require Clerk sessions from one issuer and their own origin, handle JWKS key rotation with bounded retries, abort pending queries on session switches and isolate Marketing waitlist flows. Live revocation delay and staging checks remain open. |
-| B3 — Dashboard and Admin | Implement named sign-in links and session isolation. Require the SDR backend contract for membership and resource checks before exposing product data. |
-| B4 — Settings and Marketing | Link shared identity actions to Auth and retain SDR workspace settings. Keep Marketing static and waitlist operations independent of sign-in. |
-| B5 — Staging | Align deployment checks with approved origins. After [offline acceptance](setup/shared-auth-readiness.md#offline-acceptance), verify [Dashboard, Admin and Marketing in order](setup/shared-auth-readiness.md#controlled-staging). |
-| B6 — Production | Rehearse rollback and coordinate an explicitly approved release with Auth. |
-| C — Accounts retirement | Require [migration evidence and recovery without Accounts](setup/shared-auth-readiness.md#production-and-retirement) before separately approving removal. |
+| B1 — Contract review | [v1 contract locked](setup/shared-auth-readiness.md#agreed-v1-navigation-contract): `sdr` (`dashboard`, `settings`, `keys`, `usage`; `/keys/new` → `keys`) and `sdr-admin` (`home`, `waitlist`, `accounts`), `127.0.0.1` local origins, and `https://auth.staleco.com` in production. |
+| B2 — Server verification | [B2.1–B2.4 and offline acceptance verified](setup/shared-auth-readiness.md#offline-acceptance): both Workers require Clerk sessions from one issuer and their own origin, handle JWKS key rotation with bounded retries, abort pending queries on session switches and isolate Marketing waitlist flows. Live revocation delay checks remain open. |
+| B3 — Dashboard and Admin | Implemented offline: named `sdr` / `sdr-admin` sign-in links, pathname-only mapping, session isolation, and `https://auth.staleco.com` deployment checks. Live end-to-end verification depends on enabling `sdr` and `sdr-admin` in `staleco/auth`'s runtime registry and confirming the SDR backend contract. |
+| B4 — Settings and Marketing | Implemented offline: Settings displays read-only identity/session summaries and links shared edits and device actions to `staleco/auth` `/manage`; Marketing links to `sdr` sign-in while keeping waitlist operations independent of Clerk. |
+| B5/B6 — Production verification | Enable `sdr` and `sdr-admin` in `staleco/auth`, set `VITE_ACCOUNTS_URL=https://auth.staleco.com` in `sdr-production`, and verify live Dashboard, Admin (behind Access), and Marketing handoffs. |
+| C — Accounts retirement | Complete: unreleased `apps/accounts` SPA, deploy workflow job, and hardening targets removed. |
 
 ## Phase 4 — SDR API Keys & Usage Telemetry (In Progress)
 

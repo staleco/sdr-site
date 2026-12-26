@@ -17,13 +17,13 @@ export function SessionNotice({ children, error }: { children: ReactNode; error?
 export function SessionError({ error }: { error: unknown }) {
   const router = useRouter();
   const status = error instanceof ApiError ? error.status : undefined;
-  const { pathname, hash } = router.state.location;
+  const { pathname } = router.state.location;
   return (
     <SessionNotice error>
       {status === 401 ? (
         <>
           Your session could not be verified.
-          <LinkButton href={dashboardSignInUrl(pathname, hash)}>Sign in again</LinkButton>
+          <LinkButton href={dashboardSignInUrl(pathname)}>Sign in again</LinkButton>
         </>
       ) : status === 403 ? (
         "You don’t have access to this workspace."

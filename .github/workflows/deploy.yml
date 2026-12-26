@@ -9,7 +9,7 @@ on:
         type: choice
         required: true
         default: marketing
-        options: [marketing, email, accounts, dashboard, admin]
+        options: [marketing, email, dashboard, admin]
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
             exit 1
           fi
           case "$APPLICATION" in
-            marketing|email|accounts|dashboard|admin) ;;
+            marketing|email|dashboard|admin) ;;
             *) echo "::error::Invalid application."; exit 1 ;;
           esac
 
@@ -89,19 +89,6 @@ jobs:
         working-directory: apps/email
         run: pnpm build
 
-      - name: Build Accounts
-        if: inputs.application == 'accounts'
-        working-directory: apps/accounts
-        env:
-          VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
-          VITE_DASHBOARD_URL: ${{ vars.VITE_DASHBOARD_URL }}
-          VITE_ADMIN_URL: ${{ vars.VITE_ADMIN_URL }}
-          VITE_MARKETING_URL: ${{ vars.VITE_MARKETING_URL }}
-        run: |
-          node ../email/scripts/deployment.ts --check-auth
-          pnpm build
-          node ../email/scripts/deployment.ts --check-static-headers
-
       - name: Build Dashboard and verify the generated Worker
         if: inputs.application == 'dashboard'
         working-directory: apps/dashboard
@@ -139,7 +126,7 @@ jobs:
           case "$APPLICATION" in
             dashboard|admin)
               pnpm exec wrangler deploy --cwd "../$APPLICATION" --config "dist/sdr_$APPLICATION/wrangler.json" ;;
-            marketing|email|accounts)
+            marketing|email)
               pnpm exec wrangler deploy --cwd "../$APPLICATION" ;;
             *) exit 1 ;;
           esac

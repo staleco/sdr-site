@@ -1,66 +1,55 @@
 # Shared authentication readiness
 
-**B1 review · 2026-12-23 · No cutover.** Keep `apps/accounts` available for development.
-The repository's separate staging flow was removed for the MVP (and will return post-MVP);
-production sign-in activation remains paused until the shared-auth contract is agreed.
-[ADR-0015](../decisions/0015-shared-authentication.md) is proposed. This checklist tracks
-SDR's side of the [migration](../roadmap.md#shared-authentication-migration).
+**B1–B4 implemented offline · `apps/accounts` removed (2026-12-26).**
+[ADR-0015](../decisions/0015-shared-authentication.md) is accepted. Because `apps/accounts`
+was unreleased (`v0.0.0`) and `staleco/auth` is live at `https://auth.staleco.com`,
+`apps/accounts` has been removed from `SDR-website` and Dashboard, Admin, and Marketing
+emit `staleco/auth`'s v1 named-return and `/manage` URLs. This checklist tracks SDR's side
+of the [shared authentication integration](../roadmap.md#shared-authentication-migration).
 
-B1 reviewed SDR Website `acf2fb3` against the Phase 2 contracts subsequently committed
-in `staleco/auth` as `8bea16d`. In that revision, `docs/integration/product-contract.md`
-defines v1 named returns. The registry examples are illustrative.
-`docs/integration/session-verification.md` and `docs/integration/sdr-migration.md` describe
-proposed checks and sequencing. The shared sign-in runtime is still planned.
+B1 originally reviewed SDR Website `acf2fb3` against `staleco/auth` `8bea16d`. On
+2026-12-26 the v1 integration contract was finalized against the operational `staleco/auth`
+runtime (`apps/account`).
 
-## Current dependencies
+## Current integration
 
-| Surface | What SDR uses today | Migration dependency |
+| Surface | What SDR uses today | Remaining live dependency |
 | --- | --- | --- |
-| [Accounts](../../apps/accounts/src/lib/redirect.ts) | `/sign-in` and `/sign-up` accept `redirect_url` for configured origins or a Dashboard-relative path. Dashboard is the fallback. [Management](../../apps/accounts/src/routes/manage.tsx) returns to Settings. | Replace product-specific defaults and review existing bookmarks, OAuth callbacks and recovery links. |
-| [Dashboard](../../apps/dashboard/src/lib/accounts-url.ts) | The [route guard](../../apps/dashboard/src/lib/session.ts) sends the pathname and selected hashes to Accounts. [Settings](../../apps/dashboard/src/settings/Settings.tsx) links to `/manage` and supports device actions. | Map known destinations, move shared edits and device actions to Auth, retain SDR settings and identity summaries. |
-| [Admin](../../apps/admin/src/lib/accounts-url.ts) | Sign-in targets `/` or `/waitlist`. The [guard](../../apps/admin/src/lib/session.ts) compares `/api/admin/me` with the current user and checks the role. | Separate privileged sign-in entry. Preserve server enforcement, Access and private RPC. |
-| [Marketing](../../apps/marketing/src/lib/accounts-url.ts) | Optional Accounts root and sign-in links. The [workflow](../../.github/workflows/deploy.yml) supplies no Accounts URL to Marketing builds. | Review the [portal link and copy](../../apps/marketing/src/routes/access.tsx) separately from sign-in. Keep Clerk out of Marketing. |
-| [Dashboard BFF](../../apps/dashboard/src/worker/index.ts) and [Admin BFF](../../apps/admin/src/worker/index.ts) | Both enforce [issuer, origin and session checks](../architecture/bff-api.md#protected-browser-requests) and return non-cacheable identity responses. Admin also enforces `ADMIN_USER_IDS`. | Approve actual per-environment values and verify initial and refreshed sessions. |
+| [Dashboard](../../apps/dashboard/src/lib/accounts-url.ts) | The [route guard](../../apps/dashboard/src/lib/session.ts) maps pathnames to named `sdr` sign-in destinations (`dashboard`, `settings`, `keys`, `usage`; `/keys/new` → `keys`). [Settings](../../apps/dashboard/src/settings/Settings.tsx) and [Security](../../apps/dashboard/src/settings/Security.tsx) display read-only identity/session summaries and link edits and device management to `staleco/auth` `/manage`. | Enable `sdr` in `staleco/auth`'s runtime registry and verify live sign-in, `/manage` returns, and session revocation. |
+| [Admin](../../apps/admin/src/lib/accounts-url.ts) | Sign-in maps `/`, `/waitlist`, and `/accounts` to named `sdr-admin` destinations (`home`, `waitlist`, `accounts`); sign-out targets neutral `/sign-in`. The [guard](../../apps/admin/src/lib/session.ts) compares `/api/admin/me` with the current user and checks the role. | Enable `sdr-admin` in `staleco/auth`'s runtime registry and verify Access + server privilege checks live. |
+| [Marketing](../../apps/marketing/src/lib/accounts-url.ts) | Optional sign-in links emit `<authOrigin>/sign-in?product=sdr&destination=dashboard`; root portal links target `<authOrigin>`. Marketing remains static and Clerk-free. | Confirm `VITE_ACCOUNTS_URL` in `sdr-production` before enabling public sign-in links. |
+| [Dashboard BFF](../../apps/dashboard/src/worker/index.ts) and [Admin BFF](../../apps/admin/src/worker/index.ts) | Both enforce [issuer, origin and session checks](../architecture/bff-api.md#protected-browser-requests) and return non-cacheable identity responses. Admin also enforces `ADMIN_USER_IDS`. | Confirm live `CLERK_ISSUER`, `DASHBOARD_ORIGIN`, `ADMIN_ORIGIN`, and initial/refreshed sessions. |
 
 The [shared verifier](../../packages/bff-auth/src/index.ts) pins `@clerk/backend` 3.41.0.
-The [lockfile](../../pnpm-lock.yaml) still resolves
-`@clerk/clerk-react` 5.61.3 for the browser. The Workers require
-[both Clerk keys](deployment.md#local-commands), disable backend SDK telemetry and use
-Clerk's signing-key endpoint (JWKS) rather than a pinned public key. Decide the shared
-verifier's key source and rotation policy before cutover. Keep SDR builds independent
-of the Auth checkout and preserve local ports `5173`–`5176`.
+The [lockfile](../../pnpm-lock.yaml) resolves `@clerk/clerk-react` 5.61.3 for the browser.
+The Workers require [both Clerk keys](deployment.md#local-commands), disable backend SDK
+telemetry and use Clerk's signing-key endpoint (JWKS) rather than a pinned public key.
+Keep SDR builds independent of the Auth checkout. Local dev standardizes on `127.0.0.1`
+(`5173` Marketing, `5175` Dashboard, `5176` Admin, `5177` `staleco/auth`).
 
-## Proposed navigation
+## Agreed v1 navigation contract
 
-Start both registry entries disabled. Proposed production origins are
-`https://dashboard.sdr.staleco.com` for `sdr` (public surface, protected data) and
-`https://admin.sdr.staleco.com` for `sdr-admin` (privileged). Approve each environment
-and flow separately. Always send an explicit pair for a product return. For example,
-`/sign-in?product=sdr-admin&destination=waitlist` requests navigation only.
+Production origins are `https://auth.staleco.com` (Auth), `https://dashboard.sdr.staleco.com`
+(`sdr`, public surface), `https://admin.sdr.staleco.com` (`sdr-admin`, privileged), and
+`https://sdr.staleco.com` (Marketing). Local dev origins use `http://127.0.0.1:5177` (Auth),
+`http://127.0.0.1:5175` (`sdr`), `http://127.0.0.1:5176` (`sdr-admin`), and
+`http://127.0.0.1:5173` (Marketing).
 
-| Starting point | Auth entry | Product and destination | Proposed return |
+| Starting point | Auth entry | Product and destination | Return path |
 | --- | --- | --- | --- |
-| Dashboard home or Marketing sign-in | `/sign-in` | `sdr` → `dashboard` | `/` after SDR can handle non-members |
+| Dashboard home, unknown paths, or Marketing sign-in | `/sign-in` | `sdr` → `dashboard` | `/` |
 | Dashboard Settings | `/sign-in` | `sdr` → `settings` | `/settings` |
-| Dashboard keys or usage | `/sign-in` | `sdr` → `keys` or `usage` | `/keys` or `/usage`, respectively |
-| Edit identity or manage sessions | `/manage` | `sdr` → `settings` | Explicit link to `/settings` after editing |
-| Admin home or waitlist | `/sign-in` | `sdr-admin` → `home` or `waitlist` | `/` or `/waitlist` on Admin only |
-| Registration | `/sign-up` | None | Stay in Auth. Admin has no registration or management return. |
+| Dashboard `/keys` or `/keys/new` | `/sign-in` | `sdr` → `keys` | `/keys` |
+| Dashboard `/usage` | `/sign-in` | `sdr` → `usage` | `/usage` |
+| Edit identity, providers, or sessions | `/manage` | `sdr` → `settings` (`view`, `theme`) | Explicit link to `/settings` after editing |
+| Admin `/`, `/waitlist`, or `/accounts` | `/sign-in` | `sdr-admin` → `home`, `waitlist`, or `accounts` | `/`, `/waitlist`, or `/accounts` on Admin only |
+| Sign-out or standalone registration | `/sign-in` or `/sign-up` | None | Stay in Auth. Admin has no registration or management return. |
 
-- [ ] **SDR and Auth:** decide whether to register a separate `/keys/new` destination or
-  offer a return to `/keys` instead. The [creation route](../../apps/dashboard/src/routes/keys_.new.tsx)
-  exists but has no v1 entry. Never resume a mutation, form contents or key reveal from a link.
-- [ ] **SDR:** decide how to handle old `#keys` and `#usage` links locally. Map only
-  recognized intent before navigation. Never forward raw paths, query strings or fragments.
-  If a legacy mapping is necessary, enumerate exact cases, owner, expiry and removal criteria.
-  Never forward old OAuth challenges or reset links to a new issuer.
-- [ ] **Settings:** confirm `profile`, `security`, `mfa`, `sessions` and `providers`.
-  Propose mapping `github` and `google` to `providers`. Treat `theme` as a hint only.
-  Signed-out management resumes a local editor after login. Opening a link performs no edit.
-- [ ] **Auth:** confirm that missing, disabled, malformed, duplicated or mixed legacy and
-  named targets cannot select another destination. Revalidate on completion. Discard lost
-  context, changed sessions and returns disallowed after a flow switch. Fall back to local
-  `/manage` for a ready user or a safe sign-in prompt. Leave OAuth state to Clerk.
+- [x] **`/keys/new` handling:** signed-out visits to `/keys/new` map to `sdr` → `keys` (`/keys`); no separate `keys-new` destination is registered.
+- [x] **Pathname-only mapping:** legacy `#keys` and `#usage` URL hash forwarding was dropped; Dashboard maps recognized pathnames only and never forwards raw paths, query strings, or fragments.
+- [x] **Settings views:** `profile`, `security`, `emails`, `providers`, `password`, `mfa`, and `sessions` match `staleco/auth`'s `ManagementView`. `github` and `google` map to `providers`. Local device revocation in Dashboard was replaced by a read-only active sessions summary linking to `/manage?view=sessions&product=sdr&destination=settings&theme=<theme>`.
+- [x] **Admin destinations:** `sdr-admin` uses `home` (`/`), `waitlist` (`/waitlist`), and `accounts` (`/accounts`).
+- [ ] **`staleco/auth` registry wiring:** register and enable `sdr` and `sdr-admin` for `local` and `production` in `staleco/auth` (currently booting with an empty default registry).
 
 ## Session and account decisions
 
@@ -124,13 +113,16 @@ how the Worker handles a Clerk result. It cannot establish token validity or liv
   bounded Dashboard client retries on `503` (zero Admin retries), sanitized verifier rejections before
   body reads or private calls, and `401`/`403` denial on expired, revoked or pending sessions and missing privilege.
   Measuring actual revocation delay and implementing approved B2.4.2 runtime enforcement remain open.
-- [x] **Link contracts & gating · 2026-12-24:** [Dashboard URL tests](../../apps/dashboard/src/lib/accounts-url.test.ts),
+- [x] **B3 & B4 link contracts & `apps/accounts` removal · 2026-12-26:** [Dashboard URL tests](../../apps/dashboard/src/lib/accounts-url.test.ts),
   [Dashboard app tests](../../apps/dashboard/src/DashboardApp.test.tsx),
   [Admin URL tests](../../apps/admin/src/lib/accounts-url.test.ts),
-  [Accounts route tests](../../apps/accounts/src/routes/auth.test.tsx) (34 tests) and
-  [Marketing access tests](../../apps/marketing/src/routes/access.test.tsx) cover the
-  table destinations, unknown paths, conflicting inputs, invalid origins, sign-in/sign-up switching,
-  and non-member or suspended access without protected data or login loops.
+  [Admin app tests](../../apps/admin/src/AdminApp.test.tsx),
+  [Marketing URL tests](../../apps/marketing/src/lib/accounts-url.test.ts),
+  [Marketing access tests](../../apps/marketing/src/routes/access.test.tsx), and
+  [deployment checks](../../apps/email/scripts/environments.test.ts) verify `staleco/auth` named returns
+  (`sdr` and `sdr-admin`), `/manage` links with `github`/`google` mapped to `providers`,
+  read-only Dashboard session summaries, `https://auth.staleco.com` production build checks,
+  and clean removal of the unreleased `apps/accounts` SPA.
 - [x] **Pending session replacement & Admin writes · 2026-12-24:** [Dashboard](../../apps/dashboard/src/DashboardApp.test.tsx)
   and [Admin](../../apps/admin/src/AdminApp.test.tsx) abort in-flight verification and waitlist queries
   when a session is replaced—including for the same user—clearing search and form inputs and rejecting

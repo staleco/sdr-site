@@ -33,37 +33,51 @@ it("rejects missing, local and insecure destinations in deployed Dashboard build
 
 it("builds Dashboard sign-in, settings management and documentation links cleanly", () => {
   vi.stubEnv("DEV", false);
-  vi.stubEnv("VITE_ACCOUNTS_URL", "https://accounts.staging.sdr.staleco.com/");
-  vi.stubEnv("VITE_MARKETING_URL", "https://staging.sdr.staleco.com");
+  vi.stubEnv("VITE_ACCOUNTS_URL", "https://auth.staleco.com/");
+  vi.stubEnv("VITE_MARKETING_URL", "https://sdr.staleco.com");
 
-  expect(resolveAccountsUrl()).toBe("https://accounts.staging.sdr.staleco.com");
-  expect(documentationUrl()).toBe("https://staging.sdr.staleco.com/capabilities");
+  expect(resolveAccountsUrl()).toBe("https://auth.staleco.com");
+  expect(documentationUrl()).toBe("https://sdr.staleco.com/capabilities");
+  expect(buildAccountsSignInUrl()).toBe("https://auth.staleco.com/sign-in");
 
-  for (const [pathname, hash, expectedHash] of [
-    ["/", "", ""],
-    ["/", "usage", "#usage"],
-    ["/keys", "keys", "#keys"],
-    ["/usage", "unknown", ""],
-    ["/settings", "mfa", ""],
+  for (const [pathname, expectedDestination] of [
+    ["/", "dashboard"],
+    ["/settings", "settings"],
+    ["/settings/", "settings"],
+    ["/keys", "keys"],
+    ["/keys/new", "keys"],
+    ["/usage", "usage"],
+    ["/unknown", "dashboard"],
+    ["//external.example.com", "dashboard"],
   ] as const) {
-    const url = new URL(dashboardSignInUrl(pathname, hash));
-    expect(url.origin + url.pathname).toBe("https://accounts.staging.sdr.staleco.com/sign-in");
-    expect(url.searchParams.get("redirect_url")).toBe(
-      `${window.location.origin}${pathname}${expectedHash}`,
-    );
+    const url = new URL(dashboardSignInUrl(pathname));
+    expect(url.origin + url.pathname).toBe("https://auth.staleco.com/sign-in");
+    expect(url.searchParams.get("product")).toBe("sdr");
+    expect(url.searchParams.get("destination")).toBe(expectedDestination);
+    expect(url.searchParams.has("redirect_url")).toBe(false);
   }
 
-  for (const view of [
-    "profile",
-    "security",
-    "mfa",
-    "sessions",
-    "github",
-    "google",
-    "providers",
+  for (const [view, expectedView] of [
+    ["profile", "profile"],
+    ["security", "security"],
+    ["emails", "emails"],
+    ["password", "password"],
+    ["mfa", "mfa"],
+    ["sessions", "sessions"],
+    ["providers", "providers"],
+    ["github", "providers"],
+    ["google", "providers"],
   ] as const) {
     expect(manageUrl(view, "light")).toBe(
-      `https://accounts.staging.sdr.staleco.com/manage?view=${view}&theme=light`,
+      `https://auth.staleco.com/manage?view=${expectedView}&product=sdr&destination=settings&theme=light`,
     );
   }
+});
+
+it("defaults local dev origins to 127.0.0.1 ports", () => {
+  vi.stubEnv("DEV", true);
+  vi.stubEnv("VITE_ACCOUNTS_URL", "");
+  vi.stubEnv("VITE_MARKETING_URL", "");
+  expect(resolveAccountsUrl()).toBe("http://127.0.0.1:5177");
+  expect(documentationUrl()).toBe("http://127.0.0.1:5173/capabilities");
 });

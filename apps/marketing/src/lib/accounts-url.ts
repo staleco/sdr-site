@@ -1,5 +1,5 @@
 export function resolveAccountsUrl(rawValue?: string) {
-  const fallback = import.meta.env.DEV ? "http://localhost:5174" : undefined;
+  const fallback = import.meta.env.DEV ? "http://127.0.0.1:5177" : undefined;
   const candidate = rawValue?.trim();
   if (!candidate) return fallback;
 
@@ -26,5 +26,9 @@ export function buildAccountsHref(
 ) {
   const base = resolveAccountsUrl(rawBase);
   if (!base) return;
-  return path === "/" ? base : `${base}${path}`;
+  if (path === "/") return base;
+  const signInUrl = new URL(`${base}/sign-in`);
+  signInUrl.searchParams.set("product", "sdr");
+  signInUrl.searchParams.set("destination", "dashboard");
+  return signInUrl.toString();
 }

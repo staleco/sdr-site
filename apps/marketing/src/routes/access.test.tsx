@@ -18,7 +18,7 @@ describe("AccessPage", () => {
     expect(screen.getByText(/one-time secret reveal/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /sign in to accounts/i })).toHaveAttribute(
       "href",
-      "http://localhost:5174/sign-in",
+      "http://127.0.0.1:5177/sign-in?product=sdr&destination=dashboard",
     );
   });
 
@@ -38,8 +38,8 @@ describe("AccessPage", () => {
     expect(screen.queryByRole("link", { name: /sign in to accounts/i })).toBeNull();
     expect(screen.queryByRole("link", { name: /open accounts overview/i })).toBeNull();
 
-    expect(buildAccountsHref("/sign-in", "https://accounts.staging.sdr.staleco.com/")).toBe(
-      "https://accounts.staging.sdr.staleco.com/sign-in",
+    expect(buildAccountsHref("/sign-in", "https://auth.staleco.com/")).toBe(
+      "https://auth.staleco.com/sign-in?product=sdr&destination=dashboard",
     );
   });
 });

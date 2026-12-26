@@ -18,16 +18,16 @@ it("rejects local and insecure accounts destinations in deployed Admin builds", 
     expect(resolveAccountsUrl()).toBeUndefined();
     expect(() => buildAdminSignInUrl()).toThrow("Admin sign-in is not configured");
   }
-  vi.stubEnv("VITE_ACCOUNTS_URL", "https://accounts.staging.example");
-  expect(buildAdminSignInUrl()).toBe("https://accounts.staging.example/sign-in");
+  vi.stubEnv("VITE_ACCOUNTS_URL", "https://auth.staleco.com");
+  expect(buildAdminSignInUrl()).toBe("https://auth.staleco.com/sign-in");
   expect(buildAdminSignInUrl("/")).toBe(
-    `https://accounts.staging.example/sign-in?redirect_url=${encodeURIComponent(`${window.location.origin}/`)}`,
+    "https://auth.staleco.com/sign-in?product=sdr-admin&destination=home",
   );
   expect(buildAdminSignInUrl("/waitlist")).toBe(
-    `https://accounts.staging.example/sign-in?redirect_url=${encodeURIComponent(`${window.location.origin}/waitlist`)}`,
+    "https://auth.staleco.com/sign-in?product=sdr-admin&destination=waitlist",
   );
   expect(buildAdminSignInUrl("/accounts")).toBe(
-    `https://accounts.staging.example/sign-in?redirect_url=${encodeURIComponent(`${window.location.origin}/accounts`)}`,
+    "https://auth.staleco.com/sign-in?product=sdr-admin&destination=accounts",
   );
   for (const path of [
     "/users",
@@ -36,7 +36,13 @@ it("rejects local and insecure accounts destinations in deployed Admin builds", 
     "/accounts?private=1#frag",
   ]) {
     expect(buildAdminSignInUrl(path)).toBe(
-      `https://accounts.staging.example/sign-in?redirect_url=${encodeURIComponent(`${window.location.origin}/`)}`,
+      "https://auth.staleco.com/sign-in?product=sdr-admin&destination=home",
     );
   }
+});
+
+it("defaults local dev auth origin to 127.0.0.1:5177", () => {
+  vi.stubEnv("DEV", true);
+  vi.stubEnv("VITE_ACCOUNTS_URL", "");
+  expect(resolveAccountsUrl()).toBe("http://127.0.0.1:5177");
 });

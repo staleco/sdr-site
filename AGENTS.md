@@ -13,12 +13,12 @@ design tokens (Obsidian Dark & Archival Paper Light), Clerk, Biome, and Cloudfla
 
 - `apps/marketing` — public static marketing site (React + Vite + TanStack Router + CSS Modules; no
   Clerk auth or BFF).
-- `apps/accounts` — dedicated Clerk Auth static SPA (`accounts.*`) hosting Sign-In, Sign-Up, and
-  allowlisted post-login redirects (no BFF Worker).
+- `apps/email` — transactional email and waitlist intake Worker (Hono + D1 + `WaitlistAdmin` RPC).
 - `apps/dashboard` — authenticated user dashboard portal (`dashboard.*`: Overview, API Keys, Usage,
   Settings; React + Vite + TanStack Router + TanStack Query + Clerk + CSS Modules) plus a thin
   Web-standard Hono BFF Worker (`/api/*`) served via `@cloudflare/vite-plugin` that verifies Clerk
   sessions and calls the authenticated SDR backend Worker over a Cloudflare Service Binding.
+  Sign-in and shared identity management route to external `staleco/auth` (`https://auth.staleco.com`).
 - `apps/admin` — isolated internal admin portal (`admin.*`) plus an Admin Hono BFF Worker
   (`/api/admin/*`) enforcing both Clerk session verification and server-side admin privilege checks.
 - `packages/style` — framework-agnostic SDR design tokens (CSS custom properties), base styles,
@@ -193,8 +193,8 @@ shortcuts. Do not leave a TODO in place of a design.
 ### Workspace and runtime boundaries
 
 - Keep `apps/marketing` public, static, and decoupled from Clerk authentication and BFF Workers.
-- Keep `apps/accounts` focused on Clerk authentication UI and allowlisted post-login redirects with
-  no BFF Worker or `SDR_API` Service Binding.
+- Keep sign-in and shared identity management delegated to `staleco/auth` (`https://auth.staleco.com`)
+  via v1 named returns (`sdr` and `sdr-admin`), without bundling `staleco/auth` internals.
 - Keep the `apps/dashboard` and `apps/admin` BFF Workers strictly Web-standard (no Node-only imports
   or runtime filesystem I/O) so they run identically in local `@cloudflare/vite-plugin` dev and
   Cloudflare Workers production.

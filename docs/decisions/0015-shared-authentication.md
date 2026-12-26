@@ -1,7 +1,7 @@
 # 0015: Use Stale Co. Auth for sign-in and identity management
 
-- **Status:** Proposed
-- **Date:** 2026-12-23
+- **Status:** Accepted (supersedes the `apps/accounts` SPA provisions of [ADR-0007](0007-split-accounts-dashboard-and-admin-apps.md))
+- **Date:** 2026-12-26 (proposed 2026-12-23)
 
 ## Context
 
@@ -17,7 +17,8 @@ SDR can trust.
 
 ## Decision
 
-Propose the following division of responsibility for web clients:
+Adopt the following division of responsibility for web clients and remove the unreleased
+`apps/accounts` SPA from `SDR-website`:
 
 - **Stale Co. Auth** owns the custom sign-in, registration, recovery and identity management
   UI backed by Clerk. It resolves named returns against an environment-specific registry.
@@ -34,9 +35,12 @@ Propose the following division of responsibility for web clients:
   the SDR API. Marketing may link to sign-in. Confirming an address neither provisions an
   account nor establishes an identity association.
 
-Keep the Accounts provisions of ADR-0007 in force during evaluation. Revisit their status
-only after [migration acceptance](../setup/shared-auth-readiness.md#production-and-retirement).
-This proposal does not select domains, change the BFF contract or authorize a cutover.
+Because `apps/accounts` was never launched to production users (`v0.0.0`, unreleased) and
+`staleco/auth` is operational at `https://auth.staleco.com` (and `http://127.0.0.1:5177`
+locally), SDR Website removes `apps/accounts` directly and wires Dashboard, Admin, and
+Marketing to `staleco/auth`'s v1 named-return contract. See
+[shared auth readiness](../setup/shared-auth-readiness.md) for the agreed product IDs,
+destinations, and remaining live checks.
 
 ## Alternatives Considered
 

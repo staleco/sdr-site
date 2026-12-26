@@ -118,57 +118,45 @@ it("shows verified identity without assuming workspace access and synchronizes a
   fireEvent.click(screen.getByRole("radio", { name: "Paper" }));
   expect(screen.getByRole("link", { name: "Edit Profile" })).toHaveAttribute(
     "href",
-    "https://accounts.example.com/manage?view=profile&theme=light",
+    "https://accounts.example.com/manage?view=profile&product=sdr&destination=settings&theme=light",
   );
   fireEvent.click(screen.getByRole("button", { name: "Switch to Obsidian" }));
   expect(screen.getByRole("radio", { name: "Obsidian" })).toBeChecked();
   expect(request).toHaveBeenCalledTimes(1);
 });
 
-it("confirms a remote session before revoking and refreshes only the device list", async () => {
-  const revoke = vi.fn().mockResolvedValue(undefined);
-  const device = { status: "active", lastActiveAt: new Date(0), revoke };
+it("renders active sessions read-only and routes session management to staleco/auth", async () => {
+  const device = { status: "active", lastActiveAt: new Date(0) };
   const current = { ...device, id: "session_a", latestActivity: { browserName: "Current" } };
   const other = { ...device, id: "other", latestActivity: { browserName: "Other" } };
-  clerk.sessions
-    .mockResolvedValueOnce([current, other, { ...device, id: "expired", status: "ended" }])
-    .mockResolvedValueOnce([current]);
-  Object.assign(HTMLDialogElement.prototype, {
-    showModal(this: HTMLDialogElement) {
-      this.open = true;
-    },
-    close(this: HTMLDialogElement) {
-      this.open = false;
-    },
-  });
+  clerk.sessions.mockResolvedValueOnce([
+    current,
+    other,
+    { ...device, id: "expired", status: "ended" },
+  ]);
   withWorkspace({ status: "active", tier: "Free", dailyQuota: 1000, maxKeys: 5, expiryDays: 30 });
-  const trigger = await screen.findByRole("button", { name: "Revoke Other" });
-  trigger.focus();
-  fireEvent.click(trigger);
-  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-  expect(trigger).toHaveFocus();
-  fireEvent.click(trigger);
-  expect(screen.queryByRole("button", { name: "Revoke Current" })).toBeNull();
+  expect(await screen.findByText("Manage (2 active)")).toBeVisible();
+  expect(screen.getByRole("link", { name: "Manage sessions" })).toHaveAttribute(
+    "href",
+    "https://accounts.example.com/manage?view=sessions&product=sdr&destination=settings&theme=dark",
+  );
+  expect(screen.queryByRole("button", { name: /Revoke/ })).toBeNull();
   expect(screen.getByText("1,000 req / day")).toBeVisible();
-  expect(revoke).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Revoke session" }));
-  expect(await screen.findByText("1 active")).toBeVisible();
-  expect(screen.getByRole("heading", { name: "Security & Sessions" })).toHaveFocus();
-  expect(revoke).toHaveBeenCalledTimes(1);
   expect(request).toHaveBeenCalledTimes(1);
 });
 
-it("sends signed-out users to Accounts with an origin-bound return and no untrusted fragment", async () => {
-  const destination = new URL("https://accounts.example.com/sign-in");
-  destination.searchParams.set("redirect_url", `${location.origin}/#usage`);
+it("sends signed-out users to staleco/auth with named destinations and safe fallbacks", async () => {
   await expect(
-    requireSession(
-      { queryClient: new QueryClient(), session: null },
-      { pathname: "/", hash: "usage" },
-    ),
-  ).rejects.toMatchObject({ options: { href: destination.href } });
-  const target = new URL(dashboardSignInUrl("//external.example.com", "other"));
-  expect(target.searchParams.get("redirect_url")).toBe(`${location.origin}//external.example.com`);
+    requireSession({ queryClient: new QueryClient(), session: null }, { pathname: "/usage" }),
+  ).rejects.toMatchObject({
+    options: { href: "https://accounts.example.com/sign-in?product=sdr&destination=usage" },
+  });
+  expect(dashboardSignInUrl("/keys/new")).toBe(
+    "https://accounts.example.com/sign-in?product=sdr&destination=keys",
+  );
+  expect(dashboardSignInUrl("//external.example.com")).toBe(
+    "https://accounts.example.com/sign-in?product=sdr&destination=dashboard",
+  );
   expect(request).not.toHaveBeenCalled();
 });
 
@@ -255,7 +243,7 @@ it("discards a verified match on session switch and rejects an identity mismatch
   expect(await screen.findByRole("alert")).toHaveTextContent("could not be verified");
   expect(screen.getByRole("link", { name: "Sign in again" })).toHaveAttribute(
     "href",
-    dashboardSignInUrl("/", ""),
+    dashboardSignInUrl("/"),
   );
   expect(request.mock.calls.filter(([url]) => url === "/api/me")).toHaveLength(2);
 });

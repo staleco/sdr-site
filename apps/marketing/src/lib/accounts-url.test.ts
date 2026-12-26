@@ -18,26 +18,24 @@ describe("accounts-url", () => {
       expect(buildAccountsHref("/sign-in")).toBeUndefined();
       expect(buildAccountsHref("/")).toBeUndefined();
     }
-    vi.stubEnv("VITE_ACCOUNTS_URL", "https://accounts.staging.example");
-    expect(buildAccountsHref("/sign-in")).toBe("https://accounts.staging.example/sign-in");
+    vi.stubEnv("VITE_ACCOUNTS_URL", "https://auth.staleco.com");
+    expect(buildAccountsHref("/sign-in")).toBe(
+      "https://auth.staleco.com/sign-in?product=sdr&destination=dashboard",
+    );
   });
 
-  it("falls back to localhost:5174 when unset or invalid", () => {
-    expect(resolveAccountsUrl(undefined)).toBe("http://localhost:5174");
-    expect(resolveAccountsUrl("")).toBe("http://localhost:5174");
-    expect(resolveAccountsUrl("javascript:alert(1)")).toBe("http://localhost:5174");
-    expect(resolveAccountsUrl("not-a-url")).toBe("http://localhost:5174");
+  it("falls back to 127.0.0.1:5177 when unset or invalid in dev", () => {
+    expect(resolveAccountsUrl(undefined)).toBe("http://127.0.0.1:5177");
+    expect(resolveAccountsUrl("")).toBe("http://127.0.0.1:5177");
+    expect(resolveAccountsUrl("javascript:alert(1)")).toBe("http://127.0.0.1:5177");
+    expect(resolveAccountsUrl("not-a-url")).toBe("http://127.0.0.1:5177");
   });
 
   it("normalizes valid http/https origins and builds route hrefs", () => {
-    expect(resolveAccountsUrl("https://accounts.sdr.example///")).toBe(
-      "https://accounts.sdr.example",
+    expect(resolveAccountsUrl("https://auth.staleco.com///")).toBe("https://auth.staleco.com");
+    expect(buildAccountsHref("/sign-in", "https://auth.staleco.com/")).toBe(
+      "https://auth.staleco.com/sign-in?product=sdr&destination=dashboard",
     );
-    expect(buildAccountsHref("/sign-in", "https://accounts.sdr.example/")).toBe(
-      "https://accounts.sdr.example/sign-in",
-    );
-    expect(buildAccountsHref("/", "https://accounts.sdr.example")).toBe(
-      "https://accounts.sdr.example",
-    );
+    expect(buildAccountsHref("/", "https://auth.staleco.com")).toBe("https://auth.staleco.com");
   });
 });

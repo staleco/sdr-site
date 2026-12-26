@@ -29,7 +29,8 @@
 <p align="center">Phase 2 implemented · unreleased (<code>v0.0.0</code>) · see the <a href="docs/roadmap.md">roadmap</a>.</p>
 
 Client monorepo (`@staleco/sdr-web`) for **SDR (System Design Record)** by Stale Co., covering the
-public marketing site, Accounts, Dashboard, and Admin.
+public marketing site, waitlist email Worker, Dashboard, and Admin. Sign-in and shared identity
+management are hosted by `staleco/auth` (`https://auth.staleco.com`).
 
 ## Workspaces
 
@@ -37,7 +38,6 @@ public marketing site, Accounts, Dashboard, and Admin.
 | --- | --- | --- |
 | [`apps/marketing`](apps/marketing) | `@staleco/sdr-marketing` | Public static marketing site (React, Vite, TanStack Router, CSS Modules) |
 | [`apps/email`](apps/email) | `@staleco/sdr-email` | [Transactional email](docs/architecture/overview.md#transactional-email), waitlist verification, invitations, receipts and removal (Hono, D1; [intake and dispatch](docs/setup/deployment.md#waitlist-operating-controls) default to off) |
-| [`apps/accounts`](apps/accounts) | `@staleco/sdr-accounts` | Static Clerk sign-in, sign-up and [identity management](apps/accounts/src/manage) SPA (`accounts.*`) |
 | [`apps/dashboard`](apps/dashboard) | `@staleco/sdr-dashboard` | Authenticated portal including [Settings](apps/dashboard/src/settings) + thin Web-standard Hono BFF Worker (`/api/*`) |
 | [`apps/admin`](apps/admin) | `@staleco/sdr-admin` | Isolated internal admin portal + Admin Hono BFF Worker (`/api/admin/*`) |
 | [`packages/style`](packages/style) | `@staleco/sdr-style` | SDR CSS custom-property tokens, base styles, brand mark, and theme helpers |

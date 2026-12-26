@@ -6,10 +6,11 @@ SDR Website (`@staleco/sdr-web`) is a `pnpm` + Turborepo monorepo built with Typ
 Vite, TanStack Router, TanStack Query, CSS Modules, Clerk, Biome, and Cloudflare Workers.
 
 The core SDR API is authenticated (every caller requires an SDR account and API key). SDR Website
-handles public discovery (`apps/marketing`), dedicated Clerk sign-in/sign-up (`apps/accounts`),
+handles public discovery (`apps/marketing`), transactional waitlist email (`apps/email`),
 authenticated user key and usage management (`apps/dashboard`), and isolated internal operations
-(`apps/admin`), while the SDR dataset, `/api/v1/*` API, MCP server, and Go CLI remain in the `SDR`
-repository.
+(`apps/admin`), while sign-in and shared identity management live in `staleco/auth`
+(`https://auth.staleco.com`) and the SDR dataset, `/api/v1/*` API, MCP server, and Go CLI remain in
+the `SDR` repository.
 
 ## Workspace boundaries
 
@@ -17,9 +18,6 @@ repository.
   Workers Static Assets (`<domain>`). Zero Clerk SDK or BFF dependencies.
 - **`apps/email`:** [Transactional email Worker](#transactional-email) with Hono routes for
   [waitlist intake](#waitlist-intake). Owns the website's dedicated D1 registration database.
-- **`apps/accounts`:** Dedicated static Clerk Auth SPA (`accounts.<domain>`) hosting custom-styled
-  Sign-In, Sign-Up, `/manage`, and allowlisted post-login redirects. Uses `@clerk/clerk-react` with zero BFF
-  Worker or `SDR_API` dependencies.
 - **`apps/dashboard`:** Authenticated React + Vite + TanStack Router + TanStack Query + Clerk SPA
   (`dashboard.<domain>`) bundled with a thin Web-standard Hono BFF Worker (`/api/*`) via
   `@cloudflare/vite-plugin`. The root route verifies the signed-in identity through `/api/me`
@@ -45,16 +43,11 @@ repository.
 ## Settings and identity management
 
 [Settings](../../apps/dashboard/src/routes/settings.tsx) reads the matched Clerk user's profile,
-verified connections and authenticator status. Active sessions come from Clerk, scoped to the
-current session in the Dashboard query cache. Revoking another device requires confirmation.
-The current device uses sign-out instead.
-
-[Accounts management](../../apps/accounts/src/routes/manage.tsx) requires a loaded Clerk session
-and matching user. It accepts a known view and theme, and builds its return link from the configured
-Dashboard URL and `/settings`. Profile, photo, email, GitHub and Google connections, passwords,
-authenticator setup and session actions use Clerk resources with reverification. An OAuth return
-parameter selects a provider to check; only a verified Clerk connection counts as connected.
-The editor remounts on session replacement and clears sensitive form state on `pagehide`.
+verified connections, authenticator status, and read-only active session list (scoped to the
+current session in the Dashboard query cache). Profile edits, provider connections, MFA, and
+session management link to `staleco/auth` (`/manage?view=...&product=sdr&destination=settings&theme=...`),
+which returns to `/settings` via an explicit return action after editing. The current device uses
+sign-out in the Dashboard shell.
 
 When `SDR_API` is unbound, `GET /api/me` verifies identity only and returns no `account`
 field. When `SDR_API` is bound, `GET /api/me` fetches account membership (`status`, `tier`,
@@ -74,14 +67,14 @@ Admin then checks the user allowlist before permitting any waitlist operation. H
 the [Dashboard session cache](../systems/0006-dashboard-session-isolation.md) still scopes
 in-memory query results to the current browser session.
 
-### Proposed shared authentication
+### Shared authentication (`staleco/auth`)
 
-[ADR-0015](../decisions/0015-shared-authentication.md) proposes moving sign-in and identity
-management to `staleco/auth`. The current Accounts SPA still handles both. The proposed
-handoff uses [named destinations](../setup/shared-auth-readiness.md#proposed-navigation)
-for Dashboard and Admin. Each BFF would verify its own sessions. SDR would still decide
-membership and permissions. Marketing could link to sign-in without depending on Clerk
-for public waitlist operations.
+[ADR-0015](../decisions/0015-shared-authentication.md) delegates sign-in and shared identity
+management to `staleco/auth` (`https://auth.staleco.com`, local `http://127.0.0.1:5177`).
+Handoffs use [named v1 destinations](../setup/shared-auth-readiness.md#agreed-v1-navigation-contract)
+(`sdr` for Dashboard, `sdr-admin` for Admin). Each BFF verifies Clerk sessions independently
+and enforces SDR membership and permissions server-side. Marketing links optionally to `sdr`
+sign-in without depending on Clerk for public waitlist operations.
 
 ## Transactional email
 

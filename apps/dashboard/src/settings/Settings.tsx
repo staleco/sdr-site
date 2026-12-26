@@ -70,7 +70,7 @@ function Profile({ user, href }: { user: User; href: (view: AccountView) => stri
           >
             <span className={styles.connected}>Connected</span>
             {supported && (
-              <a aria-label={`Disconnect ${account.providerTitle()}`} href={href(provider)}>
+              <a aria-label={`Disconnect ${account.providerTitle()}`} href={href("providers")}>
                 Disconnect
               </a>
             )}
