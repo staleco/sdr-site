@@ -170,6 +170,10 @@
   color: var(--sdr-ink-primary);
   background: var(--sdr-bg-card);
 }
+.dialogField,
+.dialogAlert {
+  margin-top: var(--sdr-space-3);
+}
 .dialog::backdrop {
   background: var(--sdr-overlay-scrim-dense);
 }

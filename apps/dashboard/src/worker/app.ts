@@ -4,6 +4,7 @@ import { handleAnalyticsEvent } from "./analytics";
 import {
   handleAccountMe,
   handleCreateKey,
+  handleDeleteAccount,
   handleListKeys,
   handleRevokeKey,
   handleUsage,
@@ -79,6 +80,7 @@ export function createBffApp(deps: BffDependencies) {
   }
 
   app.get("/api/me", (c) => handleAccountMe(c.req.raw, c.get("userId"), deps.sdrApi));
+  app.delete("/api/me", (c) => handleDeleteAccount(c.req.raw, c.get("userId"), deps.sdrApi));
 
   app.get("/api/keys", (c) => handleListKeys(c.req.raw, c.get("userId"), deps.sdrApi));
   app.post("/api/keys", (c) => handleCreateKey(c.req.raw, c.get("userId"), deps.sdrApi));

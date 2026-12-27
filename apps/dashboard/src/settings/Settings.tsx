@@ -4,10 +4,12 @@ import {
   Button,
   DataRow,
   InlineAlert,
+  TextField,
   ThemeSelector,
   useMediaQuery,
   useTheme,
 } from "@staleco/sdr-components";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useDashboardAnalytics } from "../components/DashboardAnalytics";
 import { PageHeader } from "../components/PageHeader";
 import { type AccountView, manageUrl } from "../lib/accounts-url";
@@ -135,8 +137,88 @@ function AnalyticsPreference() {
   );
 }
 
-function Preferences({ workspace }: { workspace?: Limits }) {
+function ConfirmDelete({
+  deleteAccount,
+  close,
+}: {
+  deleteAccount: () => Promise<void>;
+  close: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [confirmation, setConfirmation] = useState("");
+  const [status, setStatus] = useState<"idle" | "pending" | "failed">("idle");
+  const pending = status === "pending";
+  const confirmed = confirmation.trim() === "DELETE";
+
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
+
+  async function confirm() {
+    if (!confirmed || pending) return;
+    setStatus("pending");
+    try {
+      await deleteAccount();
+      close();
+    } catch {
+      setStatus("failed");
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialog}
+      className={styles.dialog}
+      aria-labelledby="delete-workspace-title"
+      onCancel={(event) => (pending ? event.preventDefault() : close())}
+    >
+      <h2 id="delete-workspace-title">Delete SDR Workspace</h2>
+      <p>
+        This permanently revokes all active API keys and removes your usage history and SDR
+        workspace records. Your Clerk identity remains managed via Stale Co. Auth.
+      </p>
+      <div className={styles.dialogField}>
+        <TextField
+          label="Type DELETE to confirm"
+          placeholder="DELETE"
+          autoComplete="off"
+          spellCheck={false}
+          disabled={pending}
+          value={confirmation}
+          onChange={(event) => setConfirmation(event.target.value)}
+        />
+      </div>
+      {status === "failed" && (
+        <div className={styles.dialogAlert}>
+          <InlineAlert tone="error">
+            Workspace deletion could not be completed. Refresh and try again.
+          </InlineAlert>
+        </div>
+      )}
+      <div>
+        <Button variant="destructive" disabled={!confirmed || pending} onClick={confirm}>
+          {pending ? "Deleting…" : "Delete Workspace"}
+        </Button>
+        <Button variant="outline" disabled={pending} onClick={close}>
+          Cancel
+        </Button>
+      </div>
+    </dialog>
+  );
+}
+
+function Preferences({
+  workspace,
+  onDeleteAccount,
+}: {
+  workspace?: Limits;
+  onDeleteAccount?: () => Promise<void>;
+}) {
   const { preference, setPreference } = useTheme();
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const canDelete = Boolean(workspace && onDeleteAccount);
   return (
     <div className={styles.preferences}>
       <section>
@@ -177,10 +259,17 @@ function Preferences({ workspace }: { workspace?: Limits }) {
           Permanently revoke all active API keys and delete your SDR workspace. This action cannot
           be undone.
         </p>
-        <Button variant="destructive" disabled>
+        <Button
+          variant="destructive"
+          disabled={!canDelete}
+          onClick={() => setConfirmingDelete(true)}
+        >
           Delete Account
         </Button>
-        <small>Workspace deletion is unavailable.</small>
+        {!canDelete && <small>Workspace deletion is unavailable.</small>}
+        {confirmingDelete && onDeleteAccount && (
+          <ConfirmDelete deleteAccount={onDeleteAccount} close={() => setConfirmingDelete(false)} />
+        )}
       </section>
     </div>
   );
@@ -190,7 +279,13 @@ export function Settings({
   user,
   sessionId,
   workspace,
-}: { user: User; sessionId: string; workspace?: Limits }) {
+  onDeleteAccount,
+}: {
+  user: User;
+  sessionId: string;
+  workspace?: Limits;
+  onDeleteAccount?: () => Promise<void>;
+}) {
   const { preference } = useTheme();
   const mobile = useMediaQuery("(max-width: 47.99rem)");
   const href = (view: AccountView) => manageUrl(view, preference);
@@ -211,7 +306,7 @@ export function Settings({
           <Profile user={user} href={href} />
           <Security user={user} currentId={sessionId} href={href} />
         </div>
-        <Preferences workspace={workspace} />
+        <Preferences workspace={workspace} onDeleteAccount={onDeleteAccount} />
       </div>
     </div>
   );

@@ -132,6 +132,29 @@ export async function handleAccountMe(request: Request, userId: string, sdrApi?:
   );
 }
 
+export async function handleDeleteAccount(
+  request: Request,
+  userId: string,
+  sdrApi?: ServiceFetcher,
+) {
+  const url = new URL(request.url);
+  if (request.headers.get("Origin") !== url.origin) {
+    return jsonError(403, "forbidden", "Same origin required");
+  }
+  if (url.search) {
+    return jsonError(400, "invalid_request", "Unexpected query");
+  }
+  if (!sdrApi) return unavailable();
+  const result = await fetchUpstream(sdrApi, request, userId, {
+    method: "DELETE",
+    path: "/internal/accounts/me",
+    validate: isOkResponse,
+  });
+  return result.ok
+    ? Response.json({ data: { ok: true } }, { status: 200, headers: NO_STORE })
+    : result.response;
+}
+
 export async function handleListKeys(request: Request, userId: string, sdrApi?: ServiceFetcher) {
   if (new URL(request.url).search) return jsonError(400, "invalid_request", "Unexpected query");
   if (!sdrApi) return unavailable();

@@ -120,6 +120,20 @@ export function createApiClient(options: ApiClientOptions = {}) {
       }
       return data;
     },
+    deleteAccount: async (signal?: AbortSignal): Promise<{ ok: true }> => {
+      const data = await request<{ ok?: unknown }>("/api/me", {
+        method: "DELETE",
+        mode: "same-origin",
+        redirect: "error",
+        cache: "no-store",
+        referrerPolicy: "strict-origin",
+        signal,
+      });
+      if (data?.ok !== true) {
+        throw new ApiError(502, "invalid_response", "Unconfirmed workspace deletion");
+      }
+      return { ok: true };
+    },
     getKeys: async (signal?: AbortSignal): Promise<ApiKeyInventoryResponse> => {
       const data = await request<unknown>("/api/keys", {
         cache: "no-store",

@@ -299,4 +299,64 @@ describe("dashboard BFF SDR_API routes", () => {
     expect(bad.status).toBe(502);
     expect(await bad.text()).not.toContain("internal failure");
   });
+
+  it("enforces same-origin and forwards DELETE /api/me to SDR_API", async () => {
+    const unbound = setup({ sdrApi: undefined });
+    expect(
+      (
+        await unbound.app.request(`${origin}/api/me`, {
+          method: "DELETE",
+          headers: { Origin: origin },
+        })
+      ).status,
+    ).toBe(503);
+
+    const { app, fetch } = setup();
+    expect((await app.request(`${origin}/api/me`, { method: "DELETE" })).status).toBe(403);
+    expect(
+      (
+        await app.request(`${origin}/api/me`, {
+          method: "DELETE",
+          headers: { Origin: "https://evil.example" },
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await app.request(`${origin}/api/me?force=1`, {
+          method: "DELETE",
+          headers: { Origin: origin },
+        })
+      ).status,
+    ).toBe(400);
+    expect(fetch).not.toHaveBeenCalled();
+
+    fetch
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(new Response(null, { status: 404 }));
+
+    const deleted = await app.request(`${origin}/api/me`, {
+      method: "DELETE",
+      headers: { Origin: origin, Cookie: "__session=secret" },
+    });
+    expect(deleted.status).toBe(200);
+    expect(deleted.headers.get("Cache-Control")).toBe("no-store");
+    await expect(deleted.json()).resolves.toEqual({ data: { ok: true } });
+    expect(fetch).toHaveBeenCalledWith(
+      "https://sdr-api.internal/internal/accounts/me",
+      expect.objectContaining({ method: "DELETE" }),
+    );
+    const headers = new Headers(fetch.mock.calls[0]?.[1]?.headers);
+    expect(headers.get("X-SDR-User-Id")).toBe(userId);
+    expect(headers.has("cookie")).toBe(false);
+
+    expect(
+      (
+        await app.request(`${origin}/api/me`, {
+          method: "DELETE",
+          headers: { Origin: origin },
+        })
+      ).status,
+    ).toBe(404);
+  });
 });

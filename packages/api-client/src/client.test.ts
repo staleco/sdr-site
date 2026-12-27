@@ -200,4 +200,31 @@ describe("createAdminApiClient", () => {
       client.updateAccountStatus({ userId: "user_member_1", status: "active" }),
     ).rejects.toMatchObject({ status: 502, code: "invalid_response" });
   });
+
+  it("sends same-origin DELETE /api/me for workspace deletion and validates acknowledgement", async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ data: { ok: true } }))
+      .mockResolvedValueOnce(Response.json({ data: {} }));
+    const client = createApiClient({ fetchImpl });
+
+    await expect(client.deleteAccount()).resolves.toEqual({ ok: true });
+    expect(fetchImpl).toHaveBeenNthCalledWith(
+      1,
+      "/api/me",
+      expect.objectContaining({
+        method: "DELETE",
+        credentials: "same-origin",
+        mode: "same-origin",
+        redirect: "error",
+        cache: "no-store",
+        referrerPolicy: "strict-origin",
+      }),
+    );
+
+    await expect(client.deleteAccount()).rejects.toMatchObject({
+      status: 502,
+      code: "invalid_response",
+    });
+  });
 });

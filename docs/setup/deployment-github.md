@@ -81,7 +81,8 @@ Under **Environment variables** in `sdr-production`, configure optional Marketin
 | `VITE_WAITLIST_INTAKE` | `false` (enable only after launch checks pass) |
 | `VITE_TURNSTILE_SITE_KEY` | Public site key from the managed Turnstile widget (optional while intake is off) |
 | `VITE_WAITLIST_ANALYTICS` | `false` |
-| `VITE_ACCOUNTS_URL` | Optional `https://auth.staleco.com` once sign-in is live |
+| `VITE_MARKETING_SIGN_IN` | `false` (set `true` at launch to show Marketing `Sign In` / Accounts buttons) |
+| `VITE_ACCOUNTS_URL` | `https://auth.staleco.com` (used by Marketing only when `VITE_MARKETING_SIGN_IN=true`) |
 | `VITE_DOCS_URL` | Optional external/path docs URL (e.g. `https://sdr.staleco.com/docs`) |
 
 Marketing always compiles with `VITE_WAITLIST_ORIGIN=https://sdr.staleco.com`. Neither Email

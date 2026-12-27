@@ -549,3 +549,54 @@ it("keeps dashboard analytics off by default and sends Quick Connect events only
   fireEvent.click(copyAgain);
   expect(analyticsPayloads).toHaveLength(2);
 });
+
+it("requires typing DELETE before permanently deleting the SDR workspace and transitioning to inactive", async () => {
+  let deleted = false;
+  request.mockImplementation(async (input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (url === "/api/me" && init?.method === "DELETE") {
+      deleted = true;
+      return Response.json({ data: { ok: true } });
+    }
+    if (url === "/api/me") {
+      return Response.json({
+        data: {
+          userId: "user_a",
+          account: deleted
+            ? { status: "inactive", tier: "free", limits: { maxActiveKeys: 0, requestsPerDay: 0 } }
+            : {
+                status: "active",
+                tier: "free",
+                limits: { maxActiveKeys: 2, requestsPerDay: 10000 },
+              },
+        },
+      });
+    }
+    return unavailable();
+  });
+
+  history.replaceState(null, "", "/settings");
+  clerk.sessions.mockResolvedValueOnce([]);
+  render(<DashboardApp />);
+
+  const trigger = await screen.findByRole("button", { name: "Delete Account" });
+  expect(trigger).toBeEnabled();
+  fireEvent.click(trigger);
+
+  const confirmBtn = screen.getByRole("button", { name: "Delete Workspace" });
+  expect(confirmBtn).toBeDisabled();
+
+  fireEvent.change(screen.getByLabelText("Type DELETE to confirm"), {
+    target: { value: "delete" },
+  });
+  expect(confirmBtn).toBeDisabled();
+
+  fireEvent.change(screen.getByLabelText("Type DELETE to confirm"), {
+    target: { value: "DELETE" },
+  });
+  expect(confirmBtn).toBeEnabled();
+  fireEvent.click(confirmBtn);
+
+  expect(await screen.findByRole("heading", { name: "Workspace inactive." })).toBeVisible();
+  expect(deleted).toBe(true);
+});

@@ -65,7 +65,8 @@ describe("MarketingHomePage", () => {
     vi.unstubAllGlobals();
   });
 
-  it("renders all redesigned Signal-A × Format bands and accounts sign-in link", async () => {
+  it("renders all redesigned Signal-A × Format bands without sign-in links by default", async () => {
+    vi.stubEnv("VITE_ACCOUNTS_URL", "https://auth.staleco.com");
     renderMarketingShell();
 
     expect(
@@ -97,18 +98,25 @@ describe("MarketingHomePage", () => {
       "/capabilities",
     );
 
-    const signInLinks = screen.getAllByRole("link", { name: /^SIGN IN$/i });
-    expect(signInLinks[0]).toHaveAttribute(
-      "href",
-      "http://127.0.0.1:5177/sign-in?product=sdr&destination=dashboard",
-    );
+    expect(screen.queryByRole("link", { name: /^SIGN IN$/i })).toBeNull();
     expect(screen.getByRole("link", { name: "PRIVACY" })).toHaveAttribute("href", "/privacy");
     expect(screen.getByRole("link", { name: "TERMS" })).toHaveAttribute("href", "/terms");
     expect(screen.getByRole("link", { name: "COOKIES" })).toHaveAttribute("href", "/cookies");
   });
 
+  it("renders accounts sign-in links when VITE_MARKETING_SIGN_IN is enabled", async () => {
+    vi.stubEnv("VITE_MARKETING_SIGN_IN", "true");
+    renderMarketingShell();
+    const signInLinks = await screen.findAllByRole("link", { name: /^SIGN IN$/i });
+    expect(signInLinks[0]).toHaveAttribute(
+      "href",
+      "http://127.0.0.1:5177/sign-in?product=sdr&destination=dashboard",
+    );
+  });
+
   it("keeps signup available without rendering unconfigured sign-in links", async () => {
     vi.stubEnv("DEV", false);
+    vi.stubEnv("VITE_MARKETING_SIGN_IN", "true");
     vi.stubEnv("VITE_ACCOUNTS_URL", undefined);
     renderMarketingShell();
     expect(await screen.findByRole("textbox", { name: "Email address" })).toBeEnabled();

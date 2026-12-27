@@ -34,7 +34,7 @@ function DashboardRootLayout() {
 
   const email = user.primaryEmailAddress?.emailAddress ?? "";
   const exit = () => signOut({ redirectUrl: buildAccountsSignInUrl() });
-  const resolvedWorkspace = workspace ?? toWorkspace(identity.data.account);
+  const resolvedWorkspace = toWorkspace(identity.data.account) ?? workspace;
   const restricted =
     resolvedWorkspace && resolvedWorkspace.status !== "active"
       ? resolvedWorkspace.status

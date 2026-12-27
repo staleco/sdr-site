@@ -108,6 +108,14 @@ private waitlist service.
 }
 ```
 
+### `DELETE /api/me` (`SDR_API` required)
+
+- **Auth:** Required (Clerk session verified server-side via `@clerk/backend`)
+- **Preconditions:** Matching same-origin `Origin` header (`403` on mismatch), no query string (`400`), and bound `SDR_API` (`503` when unbound).
+- **Behavior:** Forwards `DELETE https://sdr-api.internal/internal/accounts/me` with `X-SDR-User-Id` and a 6,000 ms deadline. `sdr-api` atomically revokes all active API keys, clears KV cache entries, marks `account_access` `inactive` (`verified = 0`), and removes dependent usage, key, quota, and workspace records. Returns `Cache-Control: no-store`.
+- **Success (`200`):** `{ "data": { "ok": true } }`
+- **Errors:** `400 invalid_request`, `401 unauthorized`, `403 forbidden`, `404 not_found`, `502 bad_gateway` / `invalid_response`, `503 unavailable`.
+
 ### API keys and usage telemetry (`SDR_API` required)
 
 The Dashboard BFF implements `/api/keys`, `/api/keys/:id`, and `/api/usage` in

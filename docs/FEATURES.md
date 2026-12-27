@@ -40,7 +40,7 @@ in [ADRs](decisions/README.md).
 - [x] Offline checks for [resend and abuse controls](setup/waitlist-readiness.md#resend-limits-and-abuse-prevention-a23) and [retention and delivery recovery](setup/waitlist-readiness.md#exercise-failure-and-recovery)
 - [ ] Complete [staging acceptance](setup/waitlist-readiness.md#controlled-staging-test), including the [deferred lifecycle retest](setup/waitlist-readiness.md#follow-one-address-through-the-lifecycle) with browser, D1, queue and inbox evidence
 - [ ] **Public intake blocked:** meet the [production launch criteria](setup/waitlist-readiness.md#production-activation) and verify the authorized production lifecycle
-- [x] Public capabilities & optional external documentation handoff (`Docs ↗` via `VITE_DOCS_URL` with `/capabilities` fallback and consented `marketing_docs_clicked`, plus `Sign In` via `VITE_ACCOUNTS_URL`)
+- [x] Public capabilities & optional external documentation handoff (`Docs ↗` via `VITE_DOCS_URL` with `/capabilities` fallback and consented `marketing_docs_clicked`, plus `Sign In` gated behind `VITE_MARKETING_SIGN_IN=true` and `VITE_ACCOUNTS_URL`, off by default pre-launch)
 
 ## `v0.2` — Auth, Dashboard Gating & Admin (`apps/dashboard`, `apps/admin`)
 
@@ -51,7 +51,7 @@ in [ADRs](decisions/README.md).
 - [x] Fail-closed non-active account gates in `apps/dashboard` (offline): gates `waitlisted`, `inactive`, and `suspended` accounts from `GET /api/me` before child routes
 - [x] Confirm upstream `SDR` backend `/internal/accounts/me` contract and bind `SDR_API` (`SdrInternalApi` on `sdr-api`) in Dashboard Wrangler config; live enrollment & membership gating verification remains after deployment
 - [x] [Dashboard Settings and identity summaries](architecture/overview.md#settings-and-identity-management) linking profile, provider, security, and session actions to `staleco/auth` `/manage`
-- [ ] Verify live identity changes, reverification and OAuth returns; connect SDR account deletion after the backend contract is available
+- [x] Wire SDR workspace deletion (`DELETE /internal/accounts/me` → `DELETE /api/me` → Settings Danger Zone confirmation modal); live identity changes, reverification, and OAuth returns remain live checks
 - [x] [Admin waitlist management](architecture/overview.md#waitlist-administration) with server-side authorization, optional invitations, double opt-in and removal
 - [x] [Manual production workflow](setup/deployment-github.md#deployment-choices) for Marketing, Email, Dashboard and Admin with `https://auth.staleco.com` origin checks, header audits, and generated Worker validation for both BFFs (staging removed for MVP; returning post-MVP)
 - [x] Document the [B1 integration review](setup/shared-auth-readiness.md) and accept [ADR-0015](decisions/0015-shared-authentication.md)

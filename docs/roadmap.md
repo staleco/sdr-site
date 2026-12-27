@@ -84,8 +84,9 @@
 - Implemented [Settings and identity summaries](architecture/overview.md#settings-and-identity-management)
   at `/settings` linking profile, provider, security, and session actions to `staleco/auth` `/manage`.
   Verify live Clerk actions, reverification and OAuth returns.
-- Connect SDR workspace status, limits and deletion after the backend contracts are confirmed.
-  Active and restricted workspace examples use synthetic inputs only in tests.
+- Wired SDR workspace status, limits, and deletion (`DELETE /internal/accounts/me` →
+  `DELETE /api/me` → Settings Danger Zone typed `DELETE` confirmation modal). Active and
+  restricted workspace examples use synthetic inputs only in tests.
 - Wired `SDR_API` Cloudflare Service Binding (`service: "sdr-api"`, `entrypoint: "SdrInternalApi"`)
   in `apps/dashboard/wrangler.jsonc` and `apps/admin/wrangler.jsonc`, aligned API key scopes to
   `concepts:read`, `mcp:connect`, `sdr:read`, `sdr:write`, and enforced binding checks in Vite and
