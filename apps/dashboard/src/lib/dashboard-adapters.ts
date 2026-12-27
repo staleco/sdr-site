@@ -20,7 +20,8 @@ import {
 const DAY_MS = 86_400_000;
 const EXPIRING_SOON_DAYS = 14;
 const QUICK_CONNECT_PLACEHOLDER = "${SDR_API_KEY}";
-const QUICK_CONNECT_ENDPOINT = "https://mcp.sdr.staleco.dev";
+const QUICK_CONNECT_API_URL = "https://sdr.staleco.app";
+const QUICK_CONNECT_MCP_ENDPOINT = `${QUICK_CONNECT_API_URL}/mcp`;
 
 const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -48,9 +49,9 @@ const EXPIRATION_DAYS: { value: ApiKeyExpiration; label: string; days?: number }
 ];
 
 const QUICK_CONNECT: KeySnapshot["connect"] = {
-  command: `sdr auth login --token ${QUICK_CONNECT_PLACEHOLDER}`,
-  configuration: `{\n  "url": "${QUICK_CONNECT_ENDPOINT}",\n  "headers": { "Authorization": "Bearer ${QUICK_CONNECT_PLACEHOLDER}" }\n}`,
-  compactConfiguration: `{\n  "url": "${QUICK_CONNECT_ENDPOINT}",\n  "headers": { "Authorization":\n    "Bearer ${QUICK_CONNECT_PLACEHOLDER}" }\n}`,
+  command: `sdr health --api-url ${QUICK_CONNECT_API_URL} --api-key ${QUICK_CONNECT_PLACEHOLDER}`,
+  configuration: `{\n  "url": "${QUICK_CONNECT_MCP_ENDPOINT}",\n  "headers": { "Authorization": "Bearer ${QUICK_CONNECT_PLACEHOLDER}" }\n}`,
+  compactConfiguration: `{\n  "url": "${QUICK_CONNECT_MCP_ENDPOINT}",\n  "headers": { "Authorization":\n    "Bearer ${QUICK_CONNECT_PLACEHOLDER}" }\n}`,
 };
 
 const KEY_POLICY = "Raw secrets are displayed once at creation and stored only as SHA-256 hashes.";

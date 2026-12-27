@@ -147,6 +147,15 @@ describe("dashboard adapters", () => {
     expect(overviewSnap.surfaces).toEqual({ CLI: 55, MCP: 35, HTTP: 10 });
     expect(overviewSnap.volume["24H"].points).toEqual([]);
     expect(overviewSnap.volume["30D"].points).toHaveLength(1);
+    expect(overviewSnap.connect).toEqual(toKeySnapshot(inventory, nowMs).connect);
+    expect(overviewSnap.connect.command).toBe(
+      "sdr health --api-url https://sdr.staleco.app --api-key ${SDR_API_KEY}",
+    );
+    expect(overviewSnap.connect.configuration).toContain('"url": "https://sdr.staleco.app/mcp"');
+    expect(overviewSnap.connect.configuration).toContain("Bearer ${SDR_API_KEY}");
+    expect(overviewSnap.connect.compactConfiguration).toContain(
+      '"url": "https://sdr.staleco.app/mcp"',
+    );
   });
 
   it("maps account membership to Workspace access and limits without fabricating expiryDays", () => {

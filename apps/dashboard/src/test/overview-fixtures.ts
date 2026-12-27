@@ -27,7 +27,8 @@ function volume(active: boolean) {
 }
 
 const placeholder = "${SDR_API_KEY}";
-const endpoint = "https://mcp.sdr.staleco.dev";
+const apiUrl = "https://sdr.staleco.app";
+const endpoint = `${apiUrl}/mcp`;
 export const empty: OverviewSnapshot = {
   workspace: "Personal workspace · Free tier",
   keys: [],
@@ -40,7 +41,7 @@ export const empty: OverviewSnapshot = {
   latency: null,
   volume: volume(false),
   connect: {
-    command: `sdr auth login --token ${placeholder}`,
+    command: `sdr health --api-url ${apiUrl} --api-key ${placeholder}`,
     configuration: `{\n  "url": "${endpoint}",\n  "headers": { "Authorization": "Bearer ${placeholder}" }\n}`,
     compactConfiguration: `{\n  "url": "${endpoint}",\n  "headers": { "Authorization":\n    "Bearer ${placeholder}" }\n}`,
   },
