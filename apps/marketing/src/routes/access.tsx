@@ -10,20 +10,19 @@ export const Route = createFileRoute("/access")({
 
 export function AccessPage() {
   const signInHref = buildAccountsHref("/sign-in");
-  const portalHref = buildAccountsHref("/");
 
   return (
     <>
       <section className={styles.headerBand}>
         <div className={styles.headerInner}>
           <div>
-            <Pill tone="gold">PRIVATE ACCESS · ACCOUNTS &amp; KEYS</Pill>
+            <Pill tone="gold">PRIVATE ACCESS · DASHBOARD &amp; KEYS</Pill>
           </div>
           <h1 className={styles.title}>Account-gated access built for clean key hygiene.</h1>
           <p className={styles.lead}>
-            The entire SDR API requires an account and a scoped API key. Your SDR Accounts portal
-            verifies sessions server-side via Clerk and manages keys over private Cloudflare Service
-            Bindings.
+            The hosted SDR API requires an active account and a scoped API key, while the offline
+            CLI runs locally without an account. Sign-in uses Stale Co. Auth via Clerk and key
+            management runs over private Cloudflare Service Bindings.
           </p>
         </div>
       </section>
@@ -31,15 +30,15 @@ export function AccessPage() {
       <SignalBand
         index="01"
         title="How Onboarding Works"
-        summary="Three steps from sign-up to authenticated API, CLI, and MCP calls."
+        summary="Three steps from sign-in to authenticated API, CLI, and MCP calls."
       >
         <div className={styles.stepGrid}>
           <Card bevel="mint">
             <p className={styles.stepNumber}>STEP 01</p>
-            <h3 className={styles.cardTitle}>Sign in with Clerk</h3>
+            <h3 className={styles.cardTitle}>Sign in with Stale Co.</h3>
             <p className={styles.body}>
-              Create or sign in to your SDR account in the dedicated Accounts portal with modern
-              session security.
+              Create or sign in to your Stale Co. account to open the SDR Dashboard with modern
+              Clerk session security.
             </p>
           </Card>
 
@@ -66,7 +65,7 @@ export function AccessPage() {
       <SignalBand
         index="02"
         title="Security Guarantees"
-        summary="Strict fail-closed boundaries between public marketing pages, authenticated accounts, and SDR core."
+        summary="Strict fail-closed boundaries between public marketing pages, the authenticated dashboard, and SDR core."
       >
         <Card>
           <ul className={styles.list}>
@@ -80,8 +79,8 @@ export function AccessPage() {
               sessions.
             </li>
             <li>
-              <strong>Private backend channel:</strong> account provisioning and key operations run
-              from the accounts BFF Worker to the SDR backend over Cloudflare Service Bindings.
+              <strong>Private backend channel:</strong> account membership and key operations run
+              from the Dashboard BFF Worker to the SDR backend over Cloudflare Service Bindings.
             </li>
             <li>
               <strong>Instant revocation:</strong> revoke individual keys without disrupting other
@@ -89,13 +88,10 @@ export function AccessPage() {
             </li>
           </ul>
 
-          {signInHref && portalHref && (
+          {signInHref && (
             <div className={styles.ctaRow}>
               <LinkButton variant="primary" href={signInHref}>
-                Sign In to Accounts →
-              </LinkButton>
-              <LinkButton variant="secondary" href={portalHref}>
-                Open Accounts Overview
+                Sign In to Dashboard →
               </LinkButton>
             </div>
           )}

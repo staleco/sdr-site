@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HeroSection, ShowcaseSection, SiteFooter, SiteHeader } from "./index";
+import { HeroSection, IndexSection, ShowcaseSection, SiteFooter, SiteHeader } from "./index";
 
 describe("standalone marketing components", () => {
   afterEach(() => {
@@ -118,11 +118,12 @@ describe("standalone marketing components", () => {
     expect(container.querySelector("video")).toHaveAttribute("src", "/demo.mp4");
   });
 
-  it("wires optional external Docs handoff links in header and footer without breaking fallback", () => {
+  it("wires optional external Docs handoff links in header, footer, and index section without breaking fallback", () => {
     const onDocsClick = vi.fn();
     render(
       <>
         <SiteHeader docsHref="https://docs.sdr.example" onDocsClick={onDocsClick} />
+        <IndexSection docsHref="https://docs.sdr.example" onDocsClick={onDocsClick} />
         <SiteFooter hideSignup docsHref="https://docs.sdr.example" onDocsClick={onDocsClick} />
       </>,
     );
@@ -132,9 +133,13 @@ describe("standalone marketing components", () => {
       expect(link).toHaveAttribute("href", "https://docs.sdr.example");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
     }
+    const exploreDocs = screen.getByRole("link", { name: "Explore Docs" });
+    expect(exploreDocs).toHaveAttribute("href", "https://docs.sdr.example");
+    expect(exploreDocs).toHaveAttribute("rel", "noopener noreferrer");
     const [firstLink] = docsLinks;
     expect(firstLink).toBeDefined();
     if (firstLink) fireEvent.click(firstLink);
-    expect(onDocsClick).toHaveBeenCalledTimes(1);
+    fireEvent.click(exploreDocs);
+    expect(onDocsClick).toHaveBeenCalledTimes(2);
   });
 });

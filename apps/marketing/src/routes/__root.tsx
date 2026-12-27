@@ -1,5 +1,6 @@
+import { Pill, SplitTileAction } from "@staleco/sdr-components";
 import { SiteFooter, type SiteFooterProps, SiteHeader } from "@staleco/sdr-components/marketing";
-import { Outlet, createRootRoute, useRouter, useRouterState } from "@tanstack/react-router";
+import { Link, Outlet, createRootRoute, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { MarketingAnalytics, useMarketingInteraction } from "../components/MarketingAnalytics";
 import { MarketingLink } from "../components/MarketingLink";
@@ -11,8 +12,38 @@ import { waitlistSiteKey } from "../lib/turnstile";
 import { requestVerification } from "../lib/waitlist";
 import styles from "./__root.module.css";
 
+const ROUTE_TITLES: Record<string, string> = {
+  "": "SDR — System Design Record",
+  "/capabilities": "Capabilities — SDR",
+  "/access": "Access & Security — SDR",
+  "/privacy": "Privacy Policy — SDR",
+  "/terms": "Terms of Service — SDR",
+  "/cookies": "Cookie Policy — SDR",
+  "/verify": "Verify your email — SDR waitlist",
+  "/unsubscribe": "Unsubscribe — SDR waitlist",
+};
+
+export function NotFoundPage() {
+  return (
+    <section className={styles.notFound} aria-labelledby="not-found-heading">
+      <Pill tone="pink">404 · NOT FOUND</Pill>
+      <h1 id="not-found-heading" className={styles.notFoundTitle}>
+        Page not found.
+      </h1>
+      <p className={styles.notFoundCopy}>
+        The page you requested does not exist on SDR. Return to the home page or explore the
+        capabilities overview.
+      </p>
+      <div className={styles.notFoundActions}>
+        <SplitTileAction label="Return Home" renderLink={(props) => <Link to="/" {...props} />} />
+      </div>
+    </section>
+  );
+}
+
 export const Route = createRootRoute({
   component: RootLayout,
+  notFoundComponent: NotFoundPage,
 });
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -101,12 +132,10 @@ function MarketingHeader({
   );
 }
 
-function useWaitlistTitle(path: string) {
+function useRouteTitle(path: string) {
   useEffect(() => {
-    if (path !== "/verify" && path !== "/unsubscribe") return;
     const previous = document.title;
-    document.title =
-      path === "/verify" ? "Verify your email — SDR waitlist" : "Unsubscribe — SDR waitlist";
+    document.title = ROUTE_TITLES[path] ?? "Page not found — SDR";
     return () => {
       document.title = previous;
     };
@@ -117,7 +146,7 @@ export function RootLayout() {
   const path = useRouterState({
     select: (state) => state.location.pathname.replace(/\/$/, ""),
   });
-  useWaitlistTitle(path);
+  useRouteTitle(path);
   const main = useRef<HTMLElement>(null);
   const privateLink = path === "/unsubscribe" || path === "/verify";
   const signInHref = buildAccountsHref("/sign-in");

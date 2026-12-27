@@ -56,3 +56,9 @@
   overflow-x: auto;
   line-height: 1.55;
 }
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sdr-space-3);
+}

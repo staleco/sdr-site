@@ -1,6 +1,6 @@
 export { HeroSection, type HeroSectionProps } from "./HeroSection";
 export { HeroStage, type HeroStageProps } from "./HeroStage";
-export { IndexSection } from "./IndexSection";
+export { IndexSection, type IndexSectionProps } from "./IndexSection";
 export { ManifestoSection, type ManifestoSectionProps } from "./ManifestoSection";
 export type { MarketingLinkProps } from "./MarketingLink";
 export { McpContextBridge } from "./McpContextBridge";

@@ -1,7 +1,9 @@
 import { Card, LinkButton, Pill } from "@staleco/sdr-components";
 import { createFileRoute } from "@tanstack/react-router";
+import { useMarketingInteraction } from "../components/MarketingAnalytics";
 import { SignalBand } from "../components/SignalBand";
 import { buildAccountsHref } from "../lib/accounts-url";
+import { buildDocsHref } from "../lib/docs-url";
 import styles from "./capabilities.module.css";
 
 export const Route = createFileRoute("/capabilities")({
@@ -10,6 +12,8 @@ export const Route = createFileRoute("/capabilities")({
 
 export function CapabilitiesPage() {
   const signInHref = buildAccountsHref("/sign-in");
+  const docsHref = buildDocsHref();
+  const track = useMarketingInteraction();
   return (
     <>
       <section className={styles.headerBand}>
@@ -43,8 +47,8 @@ export function CapabilitiesPage() {
               <code>lang</code>, or full-text <code>q</code>, or look up individual concept and
               variant slugs directly.
             </p>
-            <pre className={styles.codeBlock}>{`curl -H "Authorization: Bearer sdr_dev_key_1" \\
-  "https://api.sdr.example/api/v1/concepts/hash-table?lang=typescript"`}</pre>
+            <pre className={styles.codeBlock}>{`curl -H "Authorization: Bearer \${SDR_API_KEY}" \\
+  "https://sdr.staleco.app/api/v1/concepts/hash-table?lang=typescript"`}</pre>
           </Card>
         </div>
       </SignalBand>
@@ -90,19 +94,36 @@ sdr get binary-search --lang go --json`}</pre>
             <h3 className={styles.cardTitle}>Least-Privilege AI Tooling</h3>
             <p className={styles.body}>
               Mint a dedicated API key carrying the <code>mcp:connect</code> scope so editor agents
-              can query SDR over remote HTTP or local stdio with isolated rate limits and usage
-              telemetry.
+              can query SDR over remote HTTP (<code>POST /mcp</code>) with isolated rate limits and
+              usage telemetry, or run local stdio from checkout via <code>pnpm mcp</code>.
             </p>
-            <pre className={styles.codeBlock}>SDR_API_KEY=sdr_dev_key_1 sdr-mcp --stdio</pre>
+            <pre className={styles.codeBlock}>{`curl -X POST "https://sdr.staleco.app/mcp" \\
+  -H "Authorization: Bearer \${SDR_API_KEY}" \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`}</pre>
           </Card>
 
-          {signInHref && (
-            <div>
+          <div className={styles.ctaRow}>
+            {signInHref ? (
               <LinkButton variant="primary" href={signInHref}>
                 Sign in to Mint Scoped Keys →
               </LinkButton>
-            </div>
-          )}
+            ) : (
+              <LinkButton variant="primary" href="#waitlist">
+                Join Waitlist →
+              </LinkButton>
+            )}
+            {docsHref && (
+              <LinkButton
+                variant="secondary"
+                href={docsHref}
+                rel="noopener noreferrer"
+                onClick={() => track?.({ name: "marketing_docs_clicked" })}
+              >
+                Read Full Docs ↗
+              </LinkButton>
+            )}
+          </div>
         </div>
       </SignalBand>
     </>

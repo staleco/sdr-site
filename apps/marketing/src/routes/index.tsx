@@ -15,6 +15,7 @@ import {
   AnimatedPlate,
   useHomeReveals,
 } from "../components/home/animations";
+import { buildDocsHref } from "../lib/docs-url";
 import styles from "./index.module.css";
 
 export const Route = createFileRoute("/")({
@@ -24,6 +25,8 @@ export const Route = createFileRoute("/")({
 export function MarketingHomePage() {
   const { hero, manifesto } = useHomeReveals();
   const track = useMarketingInteraction();
+  const docsHref = buildDocsHref();
+  const onDocsClick = docsHref ? () => track?.({ name: "marketing_docs_clicked" }) : undefined;
   return (
     <MotionConfig reducedMotion="user">
       <div className={styles.page}>
@@ -34,7 +37,7 @@ export function MarketingHomePage() {
         <ShowcaseSection Link={MarketingLink} Plate={AnimatedPlate} />
         <SpecimenMosaicSection Dial={AnimatedDial} Disc={AnimatedDisc} />
         <ManifestoSection ref={manifesto} />
-        <IndexSection Link={MarketingLink} />
+        <IndexSection Link={MarketingLink} docsHref={docsHref} onDocsClick={onDocsClick} />
       </div>
     </MotionConfig>
   );

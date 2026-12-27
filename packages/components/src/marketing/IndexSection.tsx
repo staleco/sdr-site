@@ -35,7 +35,12 @@ function DesignDimensions() {
   );
 }
 
-export function IndexSection({ Link = MarketingLink }: NavigationProps) {
+export interface IndexSectionProps extends NavigationProps {
+  readonly docsHref?: string;
+  readonly onDocsClick?: () => void;
+}
+
+export function IndexSection({ Link = MarketingLink, docsHref, onDocsClick }: IndexSectionProps) {
   return (
     <section className={styles.section} aria-labelledby="index-section-heading">
       <div className={styles.inner}>
@@ -79,7 +84,14 @@ export function IndexSection({ Link = MarketingLink }: NavigationProps) {
                 className={styles.paperShadowBtn}
                 label="Explore Docs"
                 icon="↗"
-                renderLink={(props) => <Link to="/capabilities" {...props} />}
+                onClick={docsHref ? onDocsClick : undefined}
+                renderLink={(props) =>
+                  docsHref ? (
+                    <a href={docsHref} rel="noopener noreferrer" {...props} />
+                  ) : (
+                    <Link to="/capabilities" {...props} />
+                  )
+                }
               />
             </div>
           </div>

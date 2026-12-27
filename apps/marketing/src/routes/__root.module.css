@@ -26,3 +26,31 @@
 .main:focus-visible {
   outline-offset: calc(-1 * var(--sdr-rule-strong));
 }
+
+.notFound {
+  max-width: var(--sdr-container-max);
+  margin: 0 auto;
+  padding: var(--sdr-space-16) var(--sdr-space-6);
+  display: grid;
+  gap: var(--sdr-space-4);
+  justify-items: start;
+}
+
+.notFoundTitle {
+  margin: 0;
+  font-size: var(--sdr-text-2xl);
+  line-height: 1.15;
+}
+
+.notFoundCopy {
+  margin: 0;
+  max-width: 38rem;
+  color: var(--sdr-color-text-secondary);
+}
+
+.notFoundActions {
+  margin-top: var(--sdr-space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sdr-space-3);
+}

@@ -8,11 +8,11 @@ import {
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { RootLayout } from "./__root";
+import { NotFoundPage, RootLayout } from "./__root";
 import { MarketingHomePage } from "./index";
 
 function renderMarketingShell(path = "/") {
-  const rootRoute = createRootRoute({ component: RootLayout });
+  const rootRoute = createRootRoute({ component: RootLayout, notFoundComponent: NotFoundPage });
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/",
@@ -223,5 +223,26 @@ describe("MarketingHomePage", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/signup is temporarily unavailable/i);
     expect(screen.queryByText(/check your inbox/i)).not.toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("links Explore Docs to VITE_DOCS_URL when configured", async () => {
+    vi.stubEnv("VITE_DOCS_URL", "https://sdr.staleco.com/docs");
+    renderMarketingShell();
+    const index = await screen.findByRole("region", { name: "SYSTEM DESIGN RECORD" });
+    expect(within(index).getByRole("link", { name: "Explore Docs" })).toHaveAttribute(
+      "href",
+      "https://sdr.staleco.com/docs",
+    );
+  });
+
+  it("sets per-route titles and renders the styled 404 page for unknown paths", async () => {
+    const { unmount } = renderMarketingShell("/capabilities");
+    await waitFor(() => expect(document.title).toBe("Capabilities — SDR"));
+    unmount();
+
+    renderMarketingShell("/does-not-exist");
+    expect(await screen.findByRole("heading", { level: 1, name: /page not found/i })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Return Home" })).toHaveAttribute("href", "/");
+    expect(document.title).toBe("Page not found — SDR");
   });
 });
