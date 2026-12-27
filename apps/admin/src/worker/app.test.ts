@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createAdminBffApp, parseAdminUserIds } from "./app";
+import { createAdminBffApp, parseAdminEmails } from "./app";
 
 describe("admin BFF app", () => {
   it("serves liveness health status on GET /api/health", async () => {
@@ -67,13 +67,18 @@ describe("admin BFF app", () => {
     });
   });
 
-  it("parses comma-separated ADMIN_USER_IDS cleanly and fails closed on empty values", () => {
-    expect(parseAdminUserIds(undefined).size).toBe(0);
-    expect(parseAdminUserIds(" , ").size).toBe(0);
-    const ids = parseAdminUserIds(" user_admin_1, user_admin_2 ");
-    expect(ids.has("user_admin_1")).toBe(true);
-    expect(ids.has("user_admin_2")).toBe(true);
-    expect(ids.has("user_other")).toBe(false);
+  it("parses comma-separated @staleco.com ADMIN_EMAILS cleanly and fails closed on invalid or external entries", () => {
+    expect(parseAdminEmails(undefined).size).toBe(0);
+    expect(parseAdminEmails(" , ").size).toBe(0);
+    const emails = parseAdminEmails(
+      " Admin.One@StaleCo.com, second+ops@staleco.com, outsider@gmail.com, fake@sub.staleco.com, spoof@staleco.com.evil.test, not-an-email ",
+    );
+    expect(emails.size).toBe(2);
+    expect(emails.has("admin.one@staleco.com")).toBe(true);
+    expect(emails.has("second+ops@staleco.com")).toBe(true);
+    expect(emails.has("outsider@gmail.com")).toBe(false);
+    expect(emails.has("fake@sub.staleco.com")).toBe(false);
+    expect(emails.has("spoof@staleco.com.evil.test")).toBe(false);
   });
 
   it("attaches API security headers on health, denied, and authorized responses", async () => {

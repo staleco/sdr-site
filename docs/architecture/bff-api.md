@@ -172,8 +172,9 @@ Returns `404` with `{ "error": { "code": "not_found", "message": "API route not 
 
 ### `GET /api/admin/me`
 
-- **Auth:** Required — Clerk session verified server-side via `@clerk/backend` **and** server-side
-  admin privilege check (`ADMIN_USER_IDS` Worker secret allowlist).
+- **Auth:** Required — Clerk session verified server-side via `@clerk/backend` (with Clerk
+  custom session claims `email` and `email_verified: true`) **and** server-side admin privilege
+  check (`ADMIN_EMAILS` Worker secret allowlist restricted to `@staleco.com`).
 - **Success (`200`):**
 
 ```json
@@ -241,7 +242,7 @@ or unconfigured, add, invite and resend return `503`. Search and removal stay av
 
 The Admin BFF implements account enrollment, search, and status updates in
 [`accounts.ts`](../../apps/admin/src/worker/accounts.ts). All three routes inherit the
-`/api/admin/*` Clerk session and `ADMIN_USER_IDS` checks, require a matching `Origin`
+`/api/admin/*` Clerk session and `ADMIN_EMAILS` (`@staleco.com`) checks, require a matching `Origin`
 (`403`), uncompressed `application/json` (`415`), no query string (`400`), and `<= 1,024`
 bytes (`413`), return `Cache-Control: no-store`, and forward only the verified admin ID
 via `X-SDR-Admin-Id` to `SDR_API` (`SdrInternalApi` on `sdr-api`) with a 6,000 ms

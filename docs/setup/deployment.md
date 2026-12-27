@@ -44,7 +44,7 @@ For local Node or Worker development, configure these server settings in each BF
 | `CLERK_ISSUER` | Exact HTTPS Frontend API origin for that key, without a trailing slash |
 | `DASHBOARD_ORIGIN` | Dashboard only: `http://localhost:5175` |
 | `ADMIN_ORIGIN` | Admin only: `http://localhost:5176` |
-| `ADMIN_USER_IDS` | Admin only: comma-separated development user IDs |
+| `ADMIN_EMAILS` | Admin only: comma-separated verified `@staleco.com` emails (requires Clerk session token claims `email` and `email_verified`) |
 
 The [verifier](../architecture/bff-api.md#protected-browser-requests) accepts only the
 receiving app's origin as `azp`. Use the listed localhost ports with test keys. Other
@@ -368,7 +368,7 @@ signup after removal requires verification again; the old link no longer applies
 Start [local intake](#local-waitlist-intake) and marketing. Use the same Clerk development
 instance for Accounts and Admin. Set `VITE_ADMIN_URL` to `http://localhost:5176` for the
 Accounts return allowlist and `VITE_ACCOUNTS_URL` to `http://localhost:5174` for Admin.
-Provide the admin Worker secrets below, including your development user ID in `ADMIN_USER_IDS`.
+Provide the admin Worker secrets below, including your verified `@staleco.com` email in `ADMIN_EMAILS`.
 In separate terminals:
 
 ```bash
@@ -543,7 +543,7 @@ host with `pnpm --filter @staleco/sdr-email exec wrangler types --include-runtim
     `authenticateRequest` for session verification
   - `CLERK_ISSUER` — exact HTTPS Frontend API origin for the approved Clerk instance.
   - `ADMIN_ORIGIN` — exact Admin origin, also its only authorized party.
-  - `ADMIN_USER_IDS` — comma-separated allowlist of authorized Clerk admin user IDs.
+  - `ADMIN_EMAILS` — comma-separated allowlist of verified `@staleco.com` administrator emails (requires Clerk custom session token claims `email` and `email_verified`).
 - **Service Bindings:** `WAITLIST_ADMIN` targets the `WaitlistAdmin` named entrypoint on
   `sdr-email` or `sdr-email-staging` for [staging](#waitlist-staging). Limit this capability
   to the admin BFF. Apply migrations and make that entrypoint available before enabling Admin.

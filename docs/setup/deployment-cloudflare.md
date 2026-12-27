@@ -167,7 +167,7 @@ after checking the destinations, authentication and edge policy.
    | `CLERK_ISSUER` | Dashboard and Admin | Exact HTTPS Frontend API origin of the approved staging instance, without a trailing slash |
    | `DASHBOARD_ORIGIN` | Dashboard only | Exact HTTPS origin of the approved staging Dashboard |
    | `ADMIN_ORIGIN` | Admin only | Exact HTTPS origin of the approved staging Admin portal |
-   | `ADMIN_USER_IDS` | Admin only | Comma-separated Clerk user IDs of authorized staging administrators |
+   | `ADMIN_EMAILS` | Admin only | Comma-separated verified `@staleco.com` emails of authorized administrators (Clerk session token must include `email` and `email_verified`) |
 
    Confirm the values independently of incoming requests. Build validation checks
    binding names only. Each Worker accepts its own origin as the sole authorized party.

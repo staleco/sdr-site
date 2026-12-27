@@ -7,7 +7,7 @@ export interface ServiceFetcher {
 
 export interface AdminBffEnv extends ClerkBindings {
   ADMIN_ORIGIN?: string;
-  ADMIN_USER_IDS?: string;
+  ADMIN_EMAILS?: string;
   SDR_API?: ServiceFetcher;
   WAITLIST_ADMIN?: ReviewService;
 }

@@ -4,6 +4,7 @@ import { unstable_readConfig } from "wrangler";
 
 const DISALLOWED_CLIENT_MARKERS = [
   "CLERK_SECRET_KEY",
+  "ADMIN_EMAILS",
   "ADMIN_USER_IDS",
   "ANALYTICS_ID_SECRET",
   "TURNSTILE_SECRET_KEY",
@@ -90,7 +91,7 @@ function checkBff(app: "dashboard" | "admin", worker: WorkerConfig) {
       throw new Error("Admin must not declare D1 access");
     }
     checkAdminBindings(worker);
-    secrets.push("ADMIN_USER_IDS");
+    secrets.push("ADMIN_EMAILS");
   } else {
     checkDashboardBindings(worker);
   }

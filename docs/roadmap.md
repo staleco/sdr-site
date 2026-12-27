@@ -140,3 +140,8 @@ sign-in and identity management while SDR retains product authorization. The unr
 - Verify the [data platform activation checks](architecture/data-platform.md#activation-and-future-expansion)
   before enabling production analytics, including during the waitlist. Review dashboard rollout
   separately. Defer warehouse adoption until reporting needs justify it.
+- **Admin domain-scoped email allowlist ([ADR-0016](decisions/0016-admin-domain-email-allowlist.md)):**
+  Implemented `ADMIN_EMAILS` (`@staleco.com` only) verified against Clerk custom session token
+  claims (`email` + `email_verified: true`) in `packages/bff-auth` and `apps/admin`, replacing
+  `ADMIN_USER_IDS`. Configure the Clerk session token claims and `ADMIN_EMAILS` Worker secret
+  before redeploying `sdr-admin`.

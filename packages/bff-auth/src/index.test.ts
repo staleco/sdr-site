@@ -39,6 +39,50 @@ it.each([
   await expect(verifyClerkSession(req, env, application)).resolves.toEqual({ userId });
 });
 
+it("extracts normalized verifiedEmail only when email_verified is strictly true", async () => {
+  const userId = "user_admin";
+  const sessionId = "sess_admin";
+  const baseClaims = { iss: env.CLERK_ISSUER, azp: origin, sub: userId, sid: sessionId };
+
+  authenticateRequest.mockResolvedValueOnce({
+    status: "signed-in",
+    isAuthenticated: true,
+    tokenType: "session_token",
+    toAuth: () => ({
+      userId,
+      sessionId,
+      sessionStatus: "active",
+      sessionClaims: { ...baseClaims, email: "  Admin@StaleCo.COM ", email_verified: true },
+    }),
+  });
+  await expect(
+    verifyClerkSession(request({ Cookie: "__session=test" }), env, dashboard),
+  ).resolves.toEqual({ userId, verifiedEmail: "admin@staleco.com" });
+
+  for (const extraClaims of [
+    { email: "admin@staleco.com", email_verified: false },
+    { email: "admin@staleco.com", email_verified: "true" },
+    { email: "admin@staleco.com" },
+    { email: "not-an-email", email_verified: true },
+    { email: "bad space@staleco.com", email_verified: true },
+  ]) {
+    authenticateRequest.mockResolvedValueOnce({
+      status: "signed-in",
+      isAuthenticated: true,
+      tokenType: "session_token",
+      toAuth: () => ({
+        userId,
+        sessionId,
+        sessionStatus: "active",
+        sessionClaims: { ...baseClaims, ...extraClaims },
+      }),
+    });
+    await expect(
+      verifyClerkSession(request({ Cookie: "__session=test" }), env, dashboard),
+    ).resolves.toEqual({ userId });
+  }
+});
+
 it.each([
   "http://localhost:5176",
   "http://127.0.0.1:5176",

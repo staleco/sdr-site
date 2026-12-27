@@ -15,7 +15,7 @@ local cost that grows with the installation is parsing the admin allowlist.
 ## Constraints and assumptions
 
 Each app owns its backend for frontend (BFF). A browser can supply cookies but cannot
-assert a user ID or an admin role. Clerk secrets and `ADMIN_USER_IDS` stay in the Workers.
+assert a user ID or an admin role. Clerk secrets and `ADMIN_EMAILS` stay in the Workers.
 The [Dashboard fetch wrapper](../../apps/dashboard/src/lib/api.ts) allows ten seconds
 per attempt. The [Admin client](../../packages/api-client/src/client.ts) allows eight
 seconds for identity and waitlist calls. Both bypass the browser cache for these calls.
@@ -53,8 +53,9 @@ sequenceDiagram
 2. The [Dashboard Worker](../../apps/dashboard/src/worker/index.ts) or
    [Admin Worker](../../apps/admin/src/worker/index.ts) authenticates the request with
    Clerk. Admin omits the query and body from the verification request.
-3. Dashboard returns the verified `userId`. Admin parses `ADMIN_USER_IDS`, checks the
-   verified ID, and supplies the actor to the route. Its identity response also includes
+3. Dashboard returns the verified `userId`. Admin parses `ADMIN_EMAILS` (`@staleco.com`
+   only), checks the verified `email` claim (`email_verified === true`), and supplies the
+   verified `userId` as the actor to the route. Its identity response also includes
    `role: "admin"`. Only the [waitlist operations](0004-waitlist-administration.md)
    invoke `WAITLIST_ADMIN` on the Email Worker.
 4. The client reads `.data` on success and throws `ApiError` on non-2xx responses.

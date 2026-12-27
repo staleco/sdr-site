@@ -9,7 +9,7 @@ const BFF_ENV_KEYS = [
   "CLERK_PUBLISHABLE_KEY",
   "CLERK_ISSUER",
   "ADMIN_ORIGIN",
-  "ADMIN_USER_IDS",
+  "ADMIN_EMAILS",
 ] as const;
 
 /**

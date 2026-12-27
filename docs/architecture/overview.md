@@ -277,8 +277,8 @@ decision is required to join. See [ADR-0013](../decisions/0013-public-waitlist-a
 The [admin accounts view](../../apps/admin/src/accounts/Accounts.tsx) at `/accounts` searches
 SDR accounts by status and literal user ID substring, paginates with bounded cursors, and
 updates account status across `waitlisted`, `active`, `inactive`, and `suspended` after
-explicit confirmation. Both [account POST endpoints](bff-api.md#account-status-controls-sdr_api-required)
-require Clerk session verification, `ADMIN_USER_IDS` authorization, same-origin headers, and
+explicit confirmation. All three [account POST endpoints](bff-api.md#account-enrollment--status-controls-sdr_api-required)
+require Clerk session verification, `ADMIN_EMAILS` (`@staleco.com` verified email) authorization, same-origin headers, and
 bounded uncompressed JSON bodies, then forward only the verified `X-SDR-Admin-Id` over
 `SDR_API`. When `SDR_API` is unbound, both routes fail closed with `503 unavailable` and the
 UI shows an unavailable state without affecting waitlist operations. Account membership and

@@ -107,8 +107,8 @@ and hostnames before enabling live sign-ins.
 
 Configure [Worker secrets](deployment-cloudflare.md#prepare-authentication-and-routing)
 in Cloudflare: both Clerk keys and `CLERK_ISSUER` on both Workers, `DASHBOARD_ORIGIN`
-on Dashboard, and `ADMIN_ORIGIN` and `ADMIN_USER_IDS` on Admin. Never pass private
-credentials or admin IDs to Vite. The workflow omits the
+on Dashboard, and `ADMIN_ORIGIN` and `ADMIN_EMAILS` (verified `@staleco.com` emails) on Admin.
+Never pass private credentials or admin allowlists to Vite. The workflow omits the
 optional account policy links because the published policies cover only the waitlist.
 
 ### Migrate repository settings

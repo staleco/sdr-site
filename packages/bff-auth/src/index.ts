@@ -45,6 +45,19 @@ function trustedConfig(env: ClerkBindings, { app, origin }: Application) {
   return { issuer, origin: origin as string, secretKey, publishableKey: key };
 }
 
+const SIMPLE_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function parseVerifiedEmail(claims: SessionAuthObject["sessionClaims"]): string | undefined {
+  if (claims?.email_verified !== true || typeof claims.email !== "string") {
+    return undefined;
+  }
+  const normalized = claims.email.trim().toLowerCase();
+  if (normalized.length > 254 || !SIMPLE_EMAIL_PATTERN.test(normalized)) {
+    return undefined;
+  }
+  return normalized;
+}
+
 function verifiedUser(auth: SessionAuthObject, issuer: string, origin: string) {
   const { userId, sessionId, sessionStatus, sessionClaims } = auth;
   // Clerk may omit sts. If present, only an active session can proceed.
@@ -62,7 +75,8 @@ function verifiedUser(auth: SessionAuthObject, issuer: string, origin: string) {
   ) {
     return null;
   }
-  return { userId };
+  const verifiedEmail = parseVerifiedEmail(sessionClaims);
+  return verifiedEmail ? { userId, verifiedEmail } : { userId };
 }
 
 export async function verifyClerkSession(request: Request, env: ClerkBindings, app: Application) {

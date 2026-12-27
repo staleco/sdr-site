@@ -7,8 +7,17 @@ vi.mock("@clerk/backend", () => ({ createClerkClient: () => ({ authenticateReque
 const origin = "https://admin.example";
 const issuer = "https://clerk.example";
 const userId = "user_test_admin";
+const adminEmail = "admin@staleco.com";
 const sessionId = "sess_test_admin";
-const claims = { sub: userId, sid: sessionId, sts: "active", iss: issuer, azp: origin };
+const claims = {
+  sub: userId,
+  sid: sessionId,
+  sts: "active",
+  iss: issuer,
+  azp: origin,
+  email: adminEmail,
+  email_verified: true,
+};
 const identity = { userId, sessionId, sessionStatus: "active", sessionClaims: claims };
 const signedIn = {
   status: "signed-in",
@@ -22,7 +31,7 @@ const env = {
   CLERK_PUBLISHABLE_KEY: `pk_test_${btoa("clerk.example$")}`,
   CLERK_ISSUER: issuer,
   ADMIN_ORIGIN: origin,
-  ADMIN_USER_IDS: userId,
+  ADMIN_EMAILS: "Admin@StaleCo.com",
   WAITLIST_ADMIN: { review },
   SDR_API: { fetch: vi.fn() },
 };
@@ -90,14 +99,21 @@ it("omits the query from verification but still rejects it before dispatch", asy
   expect(review).not.toHaveBeenCalled();
 });
 
-it("checks the current allowlist even when Clerk omits optional session status", async () => {
+it("checks the current @staleco.com ADMIN_EMAILS allowlist and verified email claim even when Clerk omits optional session status", async () => {
   authenticateRequest.mockResolvedValue({
     ...signedIn,
     toAuth: () => ({
       userId,
       sessionId,
       sessionStatus: null,
-      sessionClaims: { sub: userId, sid: sessionId, iss: issuer, azp: origin },
+      sessionClaims: {
+        sub: userId,
+        sid: sessionId,
+        iss: issuer,
+        azp: origin,
+        email: adminEmail,
+        email_verified: true,
+      },
     }),
   });
   const me = () =>
@@ -106,8 +122,31 @@ it("checks the current allowlist even when Clerk omits optional session status",
   expect(response.status).toBe(200);
   expect(response.headers.get("Cache-Control")).toBe("no-store");
   await expect(response.json()).resolves.toEqual({ data: { userId, role: "admin" } });
-  await expectDenied(await worker.fetch(post(), { ...env, ADMIN_USER_IDS: "user_other" }), 403);
-  await expectDenied(await worker.fetch(me(), { ...env, ADMIN_USER_IDS: "" }), 403);
+  await expectDenied(
+    await worker.fetch(post(), { ...env, ADMIN_EMAILS: "other@staleco.com" }),
+    403,
+  );
+  await expectDenied(await worker.fetch(me(), { ...env, ADMIN_EMAILS: "" }), 403);
+
+  // Unverified email, missing email claim, or external domain must fail closed with 403.
+  for (const [overrideClaims, overrideAllowlist] of [
+    [{ email: adminEmail, email_verified: false }, env.ADMIN_EMAILS],
+    [{ email: adminEmail, email_verified: "true" }, env.ADMIN_EMAILS],
+    [{ email: undefined, email_verified: undefined }, env.ADMIN_EMAILS],
+    [{ email: "outsider@example.test", email_verified: true }, "outsider@example.test"],
+    [{ email: "admin@sub.staleco.com", email_verified: true }, "admin@sub.staleco.com"],
+  ] as const) {
+    authenticateRequest.mockResolvedValueOnce({
+      ...signedIn,
+      toAuth: () => ({
+        userId,
+        sessionId,
+        sessionStatus: "active",
+        sessionClaims: { ...claims, ...overrideClaims },
+      }),
+    });
+    await expectDenied(await worker.fetch(me(), { ...env, ADMIN_EMAILS: overrideAllowlist }), 403);
+  }
 });
 
 it("never calls Clerk or the private binding with incomplete trust settings", async () => {

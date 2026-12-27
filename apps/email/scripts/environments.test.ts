@@ -86,6 +86,15 @@ it("rejects an Admin build missing its Email or SDR_API bindings or API protecti
   expect(() => check({ d1_databases: workers.email.d1_databases })).toThrow("D1");
   expect(() => check({ assets: workers.marketing.assets })).toThrow("API routing");
   expect(() => check({ secrets: workers.email.secrets })).toThrow("required secrets");
+  expect(workers.admin.secrets?.required).toContain("ADMIN_EMAILS");
+  expect(workers.admin.secrets?.required).not.toContain("ADMIN_USER_IDS");
+  expect(() =>
+    check({
+      secrets: {
+        required: (workers.admin.secrets?.required ?? []).filter((key) => key !== "ADMIN_EMAILS"),
+      },
+    }),
+  ).toThrow("required secrets");
 });
 
 function checkDashboard(override: Partial<typeof workers.dashboard>) {

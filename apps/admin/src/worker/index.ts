@@ -1,5 +1,5 @@
 import { verifyClerkSession } from "@staleco/sdr-bff-auth";
-import { createAdminBffApp, parseAdminUserIds } from "./app";
+import { createAdminBffApp, parseAdminEmails } from "./app";
 import type { AdminBffEnv, VerifiedAdminSession } from "./types";
 
 async function verifyClerkAdminSession(
@@ -11,8 +11,11 @@ async function verifyClerkAdminSession(
     origin: env.ADMIN_ORIGIN,
   });
   if (!session) return null;
-  const { userId } = session;
-  return { userId, isAdmin: parseAdminUserIds(env.ADMIN_USER_IDS).has(userId) };
+  const { userId, verifiedEmail } = session;
+  return {
+    userId,
+    isAdmin: verifiedEmail !== undefined && parseAdminEmails(env.ADMIN_EMAILS).has(verifiedEmail),
+  };
 }
 
 export default {

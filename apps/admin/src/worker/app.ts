@@ -27,16 +27,20 @@ function errorResponse(code: string, message: string): ApiErrorEnvelope {
   return { error: { code, message } };
 }
 
-export function parseAdminUserIds(raw?: string): ReadonlySet<string> {
+const ADMIN_EMAIL_PATTERN = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@staleco\.com$/;
+
+export function parseAdminEmails(raw?: string): ReadonlySet<string> {
   if (!raw) {
     return new Set();
   }
-  return new Set(
-    raw
-      .split(",")
-      .map((entry) => entry.trim())
-      .filter((entry) => entry.length > 0),
-  );
+  const emails = new Set<string>();
+  for (const entry of raw.split(",")) {
+    const normalized = entry.trim().toLowerCase();
+    if (normalized.length <= 254 && ADMIN_EMAIL_PATTERN.test(normalized)) {
+      emails.add(normalized);
+    }
+  }
+  return emails;
 }
 
 export function createAdminBffApp(deps: AdminBffDependencies) {
