@@ -7,7 +7,8 @@
         "VITE_AUTH_ENABLED",
         "VITE_CLERK_PUBLISHABLE_KEY",
         "VITE_ACCOUNTS_URL",
-        "VITE_MARKETING_URL"
+        "VITE_MARKETING_URL",
+        "VITE_DOCS_URL"
       ],
       "outputs": ["dist/**", "!dist/**/.dev.vars", ".wrangler/deploy/config.json"]
     }

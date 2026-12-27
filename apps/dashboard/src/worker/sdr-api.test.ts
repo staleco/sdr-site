@@ -333,6 +333,7 @@ describe("dashboard BFF SDR_API routes", () => {
 
     fetch
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(new Response(null, { status: 403 }))
       .mockResolvedValueOnce(new Response(null, { status: 404 }));
 
     const deleted = await app.request(`${origin}/api/me`, {
@@ -349,6 +350,15 @@ describe("dashboard BFF SDR_API routes", () => {
     const headers = new Headers(fetch.mock.calls[0]?.[1]?.headers);
     expect(headers.get("X-SDR-User-Id")).toBe(userId);
     expect(headers.has("cookie")).toBe(false);
+
+    const suspended = await app.request(`${origin}/api/me`, {
+      method: "DELETE",
+      headers: { Origin: origin },
+    });
+    expect(suspended.status).toBe(403);
+    await expect(suspended.json()).resolves.toEqual({
+      error: { code: "forbidden", message: "Account access required" },
+    });
 
     expect(
       (

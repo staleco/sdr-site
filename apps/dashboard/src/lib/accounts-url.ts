@@ -101,9 +101,11 @@ function resolveMarketingUrl() {
   return deployedUrl(base);
 }
 
-export function documentationUrl() {
+export function documentationUrl(rawDocsUrl: string | undefined = import.meta.env.VITE_DOCS_URL) {
+  const configured = deployedUrl(rawDocsUrl);
+  if (configured) return configured.origin + configured.pathname.replace(/\/+$/, "");
   const url = resolveMarketingUrl();
-  return url && new URL("/capabilities", url).href;
+  return url && new URL("/docs", url).href;
 }
 
 export function waitlistUrl() {

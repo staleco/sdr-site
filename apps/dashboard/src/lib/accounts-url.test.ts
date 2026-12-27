@@ -26,6 +26,7 @@ it("rejects missing, local and insecure destinations in deployed Dashboard build
   ]) {
     vi.stubEnv("VITE_ACCOUNTS_URL", value);
     vi.stubEnv("VITE_MARKETING_URL", value);
+    vi.stubEnv("VITE_DOCS_URL", value);
     expect(resolveAccountsUrl()).toBeUndefined();
     expect(manageUrl("profile", "dark")).toBeUndefined();
     expect(documentationUrl()).toBeUndefined();
@@ -40,7 +41,10 @@ it("builds Dashboard sign-in, settings management and documentation links cleanl
   vi.stubEnv("VITE_MARKETING_URL", "https://sdr.staleco.com");
 
   expect(resolveAccountsUrl()).toBe("https://auth.staleco.com");
-  expect(documentationUrl()).toBe("https://sdr.staleco.com/capabilities");
+  expect(documentationUrl()).toBe("https://sdr.staleco.com/docs");
+  expect(documentationUrl("https://docs.staleco.com/guide/")).toBe(
+    "https://docs.staleco.com/guide",
+  );
   expect(waitlistUrl()).toBe("https://sdr.staleco.com/#waitlist");
   expect(buildAccountsSignInUrl()).toBe("https://auth.staleco.com/sign-in");
 
@@ -82,8 +86,9 @@ it("defaults local dev origins to 127.0.0.1 ports", () => {
   vi.stubEnv("DEV", true);
   vi.stubEnv("VITE_ACCOUNTS_URL", "");
   vi.stubEnv("VITE_MARKETING_URL", "");
+  vi.stubEnv("VITE_DOCS_URL", "");
   expect(resolveAccountsUrl()).toBe("http://127.0.0.1:5177");
-  expect(documentationUrl()).toBe("http://127.0.0.1:5173/capabilities");
+  expect(documentationUrl()).toBe("http://127.0.0.1:5173/docs");
   expect(waitlistUrl()).toBe("http://127.0.0.1:5173/#waitlist");
 });
 
