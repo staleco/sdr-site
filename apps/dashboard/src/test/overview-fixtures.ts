@@ -49,6 +49,7 @@ export const empty: OverviewSnapshot = {
 
 export const active: OverviewSnapshot = {
   ...empty,
+  keyLimit: 5,
   keys: [
     {
       id: "a",

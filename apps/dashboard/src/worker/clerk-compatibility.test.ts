@@ -42,6 +42,7 @@ const algorithm = "RSASSA-PKCS1-v1_5";
 let keys: CryptoKeyPair;
 
 beforeAll(async () => {
+  vi.stubEnv("VITE_AUTH_ENABLED", "true");
   vi.useFakeTimers({ toFake: ["Date"], now: now * 1000 });
   keys = await crypto.subtle.generateKey(
     {
@@ -63,6 +64,7 @@ afterEach(() => {
 
 afterAll(() => {
   vi.useRealTimers();
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
 
