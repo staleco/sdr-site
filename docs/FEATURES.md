@@ -40,6 +40,9 @@ in [ADRs](decisions/README.md).
 - [x] Offline checks for [resend and abuse controls](setup/waitlist-readiness.md#resend-limits-and-abuse-prevention-a23) and [retention and delivery recovery](setup/waitlist-readiness.md#exercise-failure-and-recovery)
 - [ ] Complete [staging acceptance](setup/waitlist-readiness.md#controlled-staging-test), including the [deferred lifecycle retest](setup/waitlist-readiness.md#follow-one-address-through-the-lifecycle) with browser, D1, queue and inbox evidence
 - [ ] **Public intake blocked:** meet the [production launch criteria](setup/waitlist-readiness.md#production-activation) and verify the authorized production lifecycle
+- [x] Dedicated `/developers` and `/agents` marketing routes synced from Figma (`Website - Developers` & `Website - Agents`) with active header/footer navigation and evergreen copy
+- [x] Pre-bundled cookieless `posthog-js/full/no-external` analytics on `apps/marketing` (`VITE_MARKETING_ANALYTICS`, `persistence: "memory"`, masked inputs, `/verify` & `/unsubscribe` excluded, `/cookies` opt-out) per [ADR-0017](decisions/0017-marketing-posthog-web-sdk.md)
+- [x] Published launch legal policies (`/privacy`, `/terms`, `/cookies`, `/acceptable-use`) across Marketing and Dashboard Settings
 - [x] Public capabilities & optional external documentation handoff (`Docs ↗` via `VITE_DOCS_URL` with `/capabilities` fallback and consented `marketing_docs_clicked`, plus `Sign In` and Dashboard access gated behind `VITE_AUTH_ENABLED=true`, off by default pre-launch)
 
 ## `v0.2` — Auth, Dashboard Gating & Admin (`apps/dashboard`, `apps/admin`)
@@ -72,6 +75,7 @@ in [ADRs](decisions/README.md).
   - BFF route, `api-client` validation, and `/keys/new` non-blocking invalidation (`concepts:read`, `mcp:connect`, `sdr:read`, `sdr:write`; `30d`, `90d`, `180d`, `366d`, `never`; `no-store` one-time secret response)
   - One-time in-memory secret reveal via component state only (never persisted to TanStack Query cache, `localStorage`, `sessionStorage`, cookies, or logs)
 - [x] **Revoke Key (`DELETE /api/keys/:id`, offline):** BFF route, `api-client` validation, and `/keys` revocation dialog + `apiKeyKeys` / `usageKeys` query invalidation
+- [x] **CLI Device Login Approval (`/auth/device`, offline):** Clerk-authenticated `/api/device-auth/:userCode{,/approve,/deny}` BFF routes over `SDR_API`, `staleco/auth` `destination=device` + normalized `XXXX-XXXX` `code` passthrough (with `sessionStorage` fallback), editable key label/scopes/expiration, and direct-to-CLI TLS delivery (no plaintext secret in browser)
 - [x] **Usage Telemetry (`GET /api/usage?window=24h|7d|30d`, offline):** BFF route, `api-client` validation, and `/usage` + Overview window-switching queries (`24h`/`7d`/`30d` series, surface breakdown, quota, per-key totals)
 - [x] **In-Flow Quick Connect:** copyable Go CLI login and MCP server (`POST /mcp`) configuration snippets with placeholder tokens (wired on Overview and key creation screens)
 - [x] **Dashboard Analytics, Feature Flags & Experiments (offline):** opt-in consent store, `Settings` controls (`VITE_DASHBOARD_ANALYTICS="true"`, off by default), `QuickConnect` events, and `POST /api/analytics` BFF relay with opaque HMAC-SHA256 IDs per [ADR-0008](decisions/0008-posthog-analytics-and-data-policy.md)
@@ -79,7 +83,6 @@ in [ADRs](decisions/README.md).
 
 ## `v1.0` — Production Hardening
 
-- [ ] End-to-end browser tests (Playwright, deferred) covering auth guards, waitlist gating, key creation/reveal/revocation, and usage views
 - [x] Security headers, CSP generation, and offline CI bundle-hygiene audit (`_headers` via Vite builds for static apps, API security headers on Dashboard, Admin, and Email Workers, and `deployment.ts --check-hardening` in PR builds); live browser/deployed header verification and BFF fail-closed live checks remain open before `v1.0`
 - [ ] Security header audit, CSP review, and BFF fail-closed verification (live staging & production)
 - [ ] Production Marketing, Dashboard and Admin domains, the agreed authentication host, Clerk production keys, Cloudflare Access on `admin.*`, and `SDR_API` Service Binding verification per [Deployment Guide](setup/deployment.md)

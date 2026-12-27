@@ -22,10 +22,10 @@
 - Built multi-page `apps/marketing` (`/`, `/developers`, `/agents`, `/capabilities`, `/access`)
   with shared Studio chrome, Signal-A asymmetric hairline bands, and `VITE_ACCOUNTS_URL` links to
   `apps/accounts`.
-- Added `/privacy`, `/terms` and `/cookies` from the [waitlist documents](README.md#legal-copy).
-- Implemented [opt-in waitlist analytics](decisions/0009-waitlist-analytics.md), including
-  preference controls, selected public interactions and PostHog delivery. Activation is off by
-  default. Only a confirmed registration can trigger a completion event.
+- Added `/privacy`, `/terms`, `/cookies`, and `/acceptable-use` from the launch legal policies.
+- Implemented [pre-bundled cookieless PostHog analytics](decisions/0017-marketing-posthog-web-sdk.md)
+  on `apps/marketing` (`VITE_MARKETING_ANALYTICS`, `persistence: "memory"`, masked inputs,
+  `/cookies` opt-out, private email routes excluded). Activation is off by default.
 
 ### Waitlist intake (`v0.1`, in progress)
 
@@ -102,7 +102,7 @@ sign-in and identity management while SDR retains product authorization. The unr
 
 | Phase | Outcome and dependency |
 | --- | --- |
-| B1 — Contract review | [v1 contract locked](setup/shared-auth-readiness.md#agreed-v1-navigation-contract): `sdr` (`dashboard`, `settings`, `keys`, `usage`; `/keys/new` → `keys`) and `sdr-admin` (`home`, `waitlist`, `accounts`), `127.0.0.1` local origins, and `https://auth.staleco.com` in production. |
+| B1 — Contract review | [v1 contract locked](setup/shared-auth-readiness.md#agreed-v1-navigation-contract): `sdr` (`dashboard`, `settings`, `keys`, `usage`, `device`; `/keys/new` → `keys`, `/auth/device` → `device` + optional normalized `code`) and `sdr-admin` (`home`, `waitlist`, `accounts`), `127.0.0.1` local origins, and `https://auth.staleco.com` in production. |
 | B2 — Server verification | [B2.1–B2.4 and offline acceptance verified](setup/shared-auth-readiness.md#offline-acceptance): both Workers require Clerk sessions from one issuer and their own origin, handle JWKS key rotation with bounded retries, abort pending queries on session switches and isolate Marketing waitlist flows. Live revocation delay checks remain open. |
 | B3 — Dashboard and Admin | Implemented offline: named `sdr` / `sdr-admin` sign-in links, pathname-only mapping, session isolation, and `https://auth.staleco.com` deployment checks. Live end-to-end verification depends on enabling `sdr` and `sdr-admin` in `staleco/auth`'s runtime registry and confirming the SDR backend contract. |
 | B4 — Settings and Marketing | Implemented offline: Settings displays read-only identity/session summaries and links shared edits and device actions to `staleco/auth` `/manage`; Marketing links to `sdr` sign-in while keeping waitlist operations independent of Clerk. |
@@ -116,12 +116,12 @@ sign-in and identity management while SDR retains product authorization. The unr
   Filtering, revocation confirmation, creation and copying use synthetic data in tests only.
 - Implemented protected `/usage` with 24-hour, 7-day and 30-day reporting windows, surface
   filters, monthly quota and per-key totals. Missing telemetry shows an unavailable state.
-- Implemented `packages/api-client` membership, key, and usage contracts, Dashboard BFF
-  handlers (`GET /api/me` membership enrichment when `SDR_API` is bound, plus `/api/keys`,
-  `/api/keys/:id`, `/api/usage`), fail-closed non-active portal gating (`waitlisted`,
-  `inactive`, `suspended`), and session-scoped TanStack Query route wiring on `/`,
-  `/keys`, `/keys/new`, `/usage`, and `/settings`; confirming the upstream `SDR` backend
-  contract and live `SDR_API` Service Binding remain open.
+- Implemented `packages/api-client` membership, key, device-auth, and usage contracts, Dashboard
+  BFF handlers (`GET`/`DELETE /api/me`, `/api/keys`, `/api/keys/:id`, `/api/usage`, and
+  `/api/device-auth/:userCode{,/approve,/deny}`), fail-closed non-active portal gating
+  (`waitlisted`, `inactive`, `suspended`), protected `/auth/device` CLI login approval, and
+  session-scoped TanStack Query route wiring on `/`, `/keys`, `/keys/new`, `/usage`, `/settings`,
+  and `/auth/device`. Live `SDR_API` Service Binding verification remains open after deployment.
 - Implemented opt-in Dashboard analytics and experiment exposure contracts offline
   (`sdr.dashboard.analytics.consent.v1`, `Settings` consent controls behind
   `VITE_DASHBOARD_ANALYTICS="true"`, `QuickConnect` reach/selection events, and
@@ -135,10 +135,9 @@ sign-in and identity management while SDR retains product authorization. The unr
 - Security headers, CSP generation (`_headers` via Vite builds for static apps; API security
   headers on Dashboard, Admin, and Email Workers), and offline CI bundle-hygiene auditing
   (`apps/email/scripts/deployment.ts --check-hardening` in `.github/workflows/build.yml`) are
-  implemented and tested offline. Playwright browser end-to-end tests and re-introducing a
-  dedicated staging environment are explicitly deferred until post-MVP; live deployed header
-  checks, custom domains, edge HSTS review, and production Cloudflare Workers deployment
-  checklists remain open.
+  implemented and tested offline. Re-introducing a dedicated staging environment is explicitly
+  deferred until post-MVP; live deployed header checks, custom domains, edge HSTS review, and
+  production Cloudflare Workers deployment checklists remain open.
 - Verify the [data platform activation checks](architecture/data-platform.md#activation-and-future-expansion)
   before enabling production analytics, including during the waitlist. Review dashboard rollout
   separately. Defer warehouse adoption until reporting needs justify it.
