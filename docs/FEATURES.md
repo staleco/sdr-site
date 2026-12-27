@@ -76,6 +76,7 @@ in [ADRs](decisions/README.md).
   - One-time in-memory secret reveal via component state only (never persisted to TanStack Query cache, `localStorage`, `sessionStorage`, cookies, or logs)
 - [x] **Revoke Key (`DELETE /api/keys/:id`, offline):** BFF route, `api-client` validation, and `/keys` revocation dialog + `apiKeyKeys` / `usageKeys` query invalidation
 - [x] **CLI Device Login Approval (`/auth/device`, offline):** Clerk-authenticated `/api/device-auth/:userCode{,/approve,/deny}` BFF routes over `SDR_API`, `staleco/auth` `destination=device` + normalized `XXXX-XXXX` `code` passthrough (with `sessionStorage` fallback), editable key label/scopes/expiration, and direct-to-CLI TLS delivery (no plaintext secret in browser)
+- [x] **Hosted SDR Records Workspace (`/records`, `/records/$sdrId`, offline):** Clerk-authenticated `/api/records*` BFF routes over `SDR_API` (`list`, `search`, `detail` Markdown + revisions + evidence + reviews, `diff`, `POST` review notes, `DELETE` record) with safe React Markdown preview, raw `.md` toggle/copy/download, and confirmation modal
 - [x] **Usage Telemetry (`GET /api/usage?window=24h|7d|30d`, offline):** BFF route, `api-client` validation, and `/usage` + Overview window-switching queries (`24h`/`7d`/`30d` series, surface breakdown, quota, per-key totals)
 - [x] **In-Flow Quick Connect:** copyable Go CLI login and MCP server (`POST /mcp`) configuration snippets with placeholder tokens (wired on Overview and key creation screens)
 - [x] **Dashboard Analytics, Feature Flags & Experiments (offline):** opt-in consent store, `Settings` controls (`VITE_DASHBOARD_ANALYTICS="true"`, off by default), `QuickConnect` events, and `POST /api/analytics` BFF relay with opaque HMAC-SHA256 IDs per [ADR-0008](decisions/0008-posthog-analytics-and-data-policy.md)
@@ -92,7 +93,7 @@ in [ADRs](decisions/README.md).
 - [ ] **Dedicated staging environment (post-MVP)** — restore isolated `env.staging` Wrangler targets, `sdr-staging` GitHub Environment, and pre-production Cloudflare staging Workers once the MVP is live
 - [ ] **SDR Skill for AI Agents** — distributable agent skill (installation guide, quickstart, and skill bundle/CLI handoff) that teaches coding agents how to query and apply System Design Records consistently alongside the MCP server
 - [ ] **Per-request query logs** — searchable individual API/MCP request history, latency traces, and payload inspection
-- [ ] **User-authored System Design Records** — creating, versioning, and storing private user-owned SDR documents inside `apps/dashboard`
+- [ ] **In-browser SDR authoring & editing** — creating and editing private SDR Markdown directly in `apps/dashboard` (requires `POST`/`PUT /internal/sdrs` on `SdrInternalApi`; browsing, search, diff, review, download, and deletion are implemented in `v0.3`)
 - [ ] **Paid tiers & billing** — Stripe checkout, invoicing, and self-serve quota upgrades beyond the planned free tier
 - [ ] **Teams & organization RBAC** — multi-member workspaces, shared API keys, and role-based permissions
 - [ ] **In-portal reference reading** — browsing SDR catalog content remains in the Docs site, Go CLI, and MCP clients per [ADR-0001](decisions/0001-monorepo-and-workspace-boundaries.md)

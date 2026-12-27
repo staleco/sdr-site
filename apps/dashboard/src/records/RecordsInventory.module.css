@@ -1,0 +1,89 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.body {
+  padding: var(--sdr-space-6) var(--edge) var(--sdr-space-10);
+  display: grid;
+  gap: var(--sdr-space-5);
+}
+
+.count {
+  font: var(--sdr-type-mono-data-11);
+  color: var(--sdr-ink-secondary);
+}
+
+.searchWrap {
+  margin-inline-start: auto;
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+
+.recordCell {
+  display: grid;
+  gap: var(--sdr-space-1);
+}
+
+.recordLink {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sdr-space-2);
+  color: var(--sdr-ink-primary);
+  font: var(--sdr-type-label-strong-14);
+  text-decoration: none;
+}
+
+.recordLink:hover {
+  color: var(--sdr-color-accent-ink);
+  text-decoration: underline;
+}
+
+.recordNumber {
+  font: var(--sdr-type-mono-emphasis-12);
+  color: var(--sdr-color-accent-ink);
+}
+
+.recordSlug,
+.matchedTerms {
+  font: var(--sdr-type-mono-data-11);
+  color: var(--sdr-ink-secondary);
+}
+
+.matchedTerms {
+  color: var(--sdr-color-gold-ink);
+}
+
+.mono {
+  font: var(--sdr-type-mono-data-12);
+  color: var(--sdr-ink-secondary);
+  white-space: nowrap;
+}
+
+.refs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sdr-space-1-5);
+}
+
+.moreRefs,
+.muted {
+  font: var(--sdr-type-mono-data-11);
+  color: var(--sdr-ink-muted);
+}
+
+.loading,
+.noMatch {
+  margin: 0;
+  font: var(--sdr-type-body-reading-14);
+  color: var(--sdr-ink-secondary);
+}
+
+@media (width < 48rem) {
+  .searchWrap {
+    margin-inline-start: 0;
+    max-width: none;
+  }
+}

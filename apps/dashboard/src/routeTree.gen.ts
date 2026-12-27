@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as KeysRouteImport } from './routes/keys'
+import { Route as RecordsRouteImport } from './routes/records'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as UsageRouteImport } from './routes/usage'
 import { Route as AuthDeviceRouteImport } from './routes/auth_.device'
 import { Route as KeysNewRouteImport } from './routes/keys_.new'
+import { Route as RecordsSdrIdRouteImport } from './routes/records_.$sdrId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const KeysRoute = KeysRouteImport.update({
   id: '/keys',
   path: '/keys',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecordsRoute = RecordsRouteImport.update({
+  id: '/records',
+  path: '/records',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -46,55 +53,85 @@ const KeysNewRoute = KeysNewRouteImport.update({
   path: '/keys/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecordsSdrIdRoute = RecordsSdrIdRouteImport.update({
+  id: '/records_/$sdrId',
+  path: '/records/$sdrId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/keys': typeof KeysRoute
+  '/records': typeof RecordsRoute
   '/settings': typeof SettingsRoute
   '/usage': typeof UsageRoute
   '/auth/device': typeof AuthDeviceRoute
   '/keys/new': typeof KeysNewRoute
+  '/records/$sdrId': typeof RecordsSdrIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/keys': typeof KeysRoute
+  '/records': typeof RecordsRoute
   '/settings': typeof SettingsRoute
   '/usage': typeof UsageRoute
   '/auth/device': typeof AuthDeviceRoute
   '/keys/new': typeof KeysNewRoute
+  '/records/$sdrId': typeof RecordsSdrIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/keys': typeof KeysRoute
+  '/records': typeof RecordsRoute
   '/settings': typeof SettingsRoute
   '/usage': typeof UsageRoute
   '/auth_/device': typeof AuthDeviceRoute
   '/keys_/new': typeof KeysNewRoute
+  '/records_/$sdrId': typeof RecordsSdrIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/keys' | '/settings' | '/usage' | '/auth/device' | '/keys/new'
+    | '/'
+    | '/keys'
+    | '/records'
+    | '/settings'
+    | '/usage'
+    | '/auth/device'
+    | '/keys/new'
+    | '/records/$sdrId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/keys' | '/settings' | '/usage' | '/auth/device' | '/keys/new'
+  to:
+    | '/'
+    | '/keys'
+    | '/records'
+    | '/settings'
+    | '/usage'
+    | '/auth/device'
+    | '/keys/new'
+    | '/records/$sdrId'
   id:
     | '__root__'
     | '/'
     | '/keys'
+    | '/records'
     | '/settings'
     | '/usage'
     | '/auth_/device'
     | '/keys_/new'
+    | '/records_/$sdrId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   KeysRoute: typeof KeysRoute
+  RecordsRoute: typeof RecordsRoute
   SettingsRoute: typeof SettingsRoute
   UsageRoute: typeof UsageRoute
   AuthDeviceRoute: typeof AuthDeviceRoute
   KeysNewRoute: typeof KeysNewRoute
+  RecordsSdrIdRoute: typeof RecordsSdrIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -111,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/keys'
       fullPath: '/keys'
       preLoaderRoute: typeof KeysRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/records': {
+      id: '/records'
+      path: '/records'
+      fullPath: '/records'
+      preLoaderRoute: typeof RecordsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -141,16 +185,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KeysNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/records_/$sdrId': {
+      id: '/records_/$sdrId'
+      path: '/records/$sdrId'
+      fullPath: '/records/$sdrId'
+      preLoaderRoute: typeof RecordsSdrIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   KeysRoute: KeysRoute,
+  RecordsRoute: RecordsRoute,
   SettingsRoute: SettingsRoute,
   UsageRoute: UsageRoute,
   AuthDeviceRoute: AuthDeviceRoute,
   KeysNewRoute: KeysNewRoute,
+  RecordsSdrIdRoute: RecordsSdrIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

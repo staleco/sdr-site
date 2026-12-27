@@ -1,9 +1,14 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { afterAll, afterEach } from "vitest";
 
 afterEach(() => {
   cleanup();
+});
+
+afterAll(() => {
+  ScrollTrigger.disable();
 });
 
 Object.defineProperty(window, "scrollTo", {

@@ -159,6 +159,26 @@ unbound (such as local dev without a backend), these endpoints fail closed with
   (`403`), no query string (`400`), and valid `userCode` (`400`). Forwards
   `POST /internal/device-auth/:userCode/deny` with `X-SDR-User-Id` and returns `204`
   with `Cache-Control: no-store` (mapping `400`, `404`, and `410`).
+- **`GET /api/records`** (`200`): Implemented in
+  [`records.ts`](../../apps/dashboard/src/worker/records.ts). Accepts optional
+  `status` (`Proposed | Implemented | Superseded`), `limit` (`1..100`), and `offset`
+  (`0..10000`), forwards `GET /internal/sdrs` with `X-SDR-User-Id`, and returns
+  `{ data: { count, total, records } }`.
+- **`GET /api/records/search`** (`200`): Accepts `q` (`1..200` chars), optional
+  `status`, and optional `limit` (`1..50`). Forwards `GET /internal/sdrs/search`
+  with `X-SDR-User-Id` and returns `{ data: { query, count, matches } }`.
+- **`GET /api/records/:sdrId`** (`200`): Validates `sdrId` (`^[a-z0-9][a-z0-9_-]{2,63}$`),
+  forwards `GET /internal/sdrs/:sdrId`, strips internal `accountId` / raw brief blobs,
+  and returns `{ data: { record, revisions, evidence, reviews } }`.
+- **`GET /api/records/:sdrId/diff`** (`200`): Accepts optional `from` and `to` positive
+  revision integers and forwards `GET /internal/sdrs/:sdrId/diff`.
+- **`POST /api/records/:sdrId/reviews`** (`201`): Requires matching `Origin` (`403`),
+  uncompressed `application/json` (`415`), `<= 8,192` bytes (`413`), and allowlisted
+  `{ body, status?, authorLabel?, revision? }` (`400`). Forwards to
+  `POST /internal/sdrs/:sdrId/reviews`.
+- **`DELETE /api/records/:sdrId`** (`200`): Requires matching `Origin` (`403`), no query
+  string (`400`), and valid `sdrId` (`400`). Forwards `DELETE /internal/sdrs/:sdrId`
+  (`204` upstream → `{ data: { ok: true } }`).
 - **`POST /api/analytics`** (`204`): Optional opt-in telemetry relay implemented in
   [`analytics.ts`](../../apps/dashboard/src/worker/analytics.ts). Requires a verified
   session (`401`), matching `Origin` (`403`), uncompressed `application/json` `<= 1,024`

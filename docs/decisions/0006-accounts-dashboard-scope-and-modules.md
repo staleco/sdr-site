@@ -106,8 +106,10 @@ refetching usage telemetry and isolates one-time secrets from cached queries.
   - Clerk profile, email/OAuth/MFA, active sessions, Light/Dark theme preference (`packages/style`),
     and account deletion.
 - **Explicitly out of scope for v1** (tracked by release gate in [Features](../FEATURES.md)):
-  - **User-authored private SDR documents** — v1 `apps/dashboard` manages access and telemetry for
-    Stale Co.'s curated SDR catalog; authoring custom SDRs is deferred to a future ADR/phase.
+  - **In-browser SDR authoring/editing** — v1 `apps/dashboard` supports browsing, searching,
+    inspecting, downloading, diffing, reviewing, and deleting hosted SDR records synced via
+    CLI/MCP (`/records`, `/records/$sdrId`); creating or editing `.md` documents directly in the
+    browser remains deferred until `POST`/`PUT /internal/sdrs` are added to `SdrInternalApi`.
   - **Billing & subscriptions (Stripe)** — deferred until paid tiers are defined beyond the planned
     free tier.
   - **Teams & organization RBAC** — single-developer accounts only in v1.

@@ -24,3 +24,15 @@ export const deviceAuthKeys = {
   session: (sessionId: string, userCode: string) =>
     [...deviceAuthKeys.all(), "session", sessionId, userCode] as const,
 };
+
+export const recordKeys = {
+  all: () => ["records"] as const,
+  list: (sessionId: string, status?: string) =>
+    [...recordKeys.all(), "list", sessionId, status ?? "all"] as const,
+  search: (sessionId: string, q: string, status?: string) =>
+    [...recordKeys.all(), "search", sessionId, q, status ?? "all"] as const,
+  detail: (sessionId: string, sdrId: string) =>
+    [...recordKeys.all(), "detail", sessionId, sdrId] as const,
+  diff: (sessionId: string, sdrId: string, from?: number, to?: number) =>
+    [...recordKeys.all(), "diff", sessionId, sdrId, from ?? "auto", to ?? "auto"] as const,
+};

@@ -22,6 +22,7 @@ import {
   isValidKeyId,
   normalizeDeviceUserCode,
 } from "./dashboard";
+import { createRecordsClient } from "./records-client";
 import type {
   AccountSessionResponse,
   AdminSessionResponse,
@@ -292,6 +293,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
         signal,
       });
     },
+    ...createRecordsClient(request, ApiError),
   };
 }
 

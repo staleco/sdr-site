@@ -27,6 +27,26 @@ export {
   normalizeDeviceUserCode,
 } from "./device-auth";
 
+export {
+  SDR_RECORD_STATUSES,
+  SDR_REVIEW_STATUSES,
+  SDR_REVISION_MODES,
+  isCreateSdrReviewRequest,
+  isSdrEvidenceSummary,
+  isSdrRecordDetail,
+  isSdrRecordDetailResponse,
+  isSdrRecordListResponse,
+  isSdrRecordSearchResponse,
+  isSdrRecordStatus,
+  isSdrRecordSummary,
+  isSdrReviewStatus,
+  isSdrReviewSummary,
+  isSdrRevisionDiffResponse,
+  isSdrRevisionMode,
+  isSdrRevisionSummary,
+  isValidSdrId,
+} from "./records";
+
 export const API_KEY_SCOPES: readonly ApiKeyScope[] = [
   "concepts:read",
   "mcp:connect",

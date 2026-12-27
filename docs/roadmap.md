@@ -116,12 +116,14 @@ sign-in and identity management while SDR retains product authorization. The unr
   Filtering, revocation confirmation, creation and copying use synthetic data in tests only.
 - Implemented protected `/usage` with 24-hour, 7-day and 30-day reporting windows, surface
   filters, monthly quota and per-key totals. Missing telemetry shows an unavailable state.
-- Implemented `packages/api-client` membership, key, device-auth, and usage contracts, Dashboard
-  BFF handlers (`GET`/`DELETE /api/me`, `/api/keys`, `/api/keys/:id`, `/api/usage`, and
-  `/api/device-auth/:userCode{,/approve,/deny}`), fail-closed non-active portal gating
-  (`waitlisted`, `inactive`, `suspended`), protected `/auth/device` CLI login approval, and
-  session-scoped TanStack Query route wiring on `/`, `/keys`, `/keys/new`, `/usage`, `/settings`,
-  and `/auth/device`. Live `SDR_API` Service Binding verification remains open after deployment.
+- Implemented `packages/api-client` membership, key, device-auth, records, and usage contracts,
+  Dashboard BFF handlers (`GET`/`DELETE /api/me`, `/api/keys`, `/api/keys/:id`, `/api/usage`,
+  `/api/device-auth/:userCode{,/approve,/deny}`, and `/api/records*`), fail-closed non-active
+  portal gating (`waitlisted`, `inactive`, `suspended`), protected `/auth/device` CLI login
+  approval, `/records` + `/records/$sdrId` cloud SDR browser/diff/review/delete workspace, and
+  session-scoped TanStack Query route wiring on `/`, `/records`, `/records/$sdrId`, `/keys`,
+  `/keys/new`, `/usage`, `/settings`, and `/auth/device`. Live `SDR_API` Service Binding
+  verification remains open after deployment.
 - Implemented opt-in Dashboard analytics and experiment exposure contracts offline
   (`sdr.dashboard.analytics.consent.v1`, `Settings` consent controls behind
   `VITE_DASHBOARD_ANALYTICS="true"`, `QuickConnect` reach/selection events, and

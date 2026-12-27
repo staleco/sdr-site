@@ -133,6 +133,151 @@ export interface ApproveDeviceAuthResponse {
   status: "approved";
 }
 
+export type SdrRecordStatus = "Proposed" | "Implemented" | "Superseded";
+export type SdrRevisionMode = "deterministic" | "assisted" | "manual";
+export type SdrReviewStatus = "comment" | "approved" | "changes_requested";
+
+export interface SdrRecordSummary {
+  sdrId: string;
+  number: string;
+  slug: string;
+  title: string;
+  status: SdrRecordStatus;
+  decision?: string;
+  supersedes?: string;
+  catalogRefs: string[];
+  revision: number;
+  lastReviewed: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SdrRecordDetail extends SdrRecordSummary {
+  markdown: string;
+}
+
+export interface SdrRecordListResponse {
+  count: number;
+  total: number;
+  records: SdrRecordSummary[];
+}
+
+export interface SdrRecordSearchMatch {
+  sdrId: string;
+  number: string;
+  slug: string;
+  title: string;
+  status: SdrRecordStatus;
+  decision?: string;
+  supersedes?: string;
+  catalogRefs: string[];
+  revision: number;
+  lastReviewed: string;
+  updatedAt: string;
+  score: number;
+  matchedTerms: string[];
+}
+
+export interface SdrRecordSearchResponse {
+  query: string;
+  count: number;
+  matches: SdrRecordSearchMatch[];
+}
+
+export interface SdrRevisionSummary {
+  sdrId: string;
+  revision: number;
+  mode: SdrRevisionMode;
+  status: SdrRecordStatus;
+  markdown: string;
+  createdAt: string;
+}
+
+export interface SdrEvidenceSummary {
+  evidenceId: string;
+  sdrId: string;
+  revision: number;
+  sourceTool: string;
+  recordedAt: string;
+  environment: string;
+  resolvedMarkers: number;
+  createdAt: string;
+}
+
+export interface SdrReviewSummary {
+  reviewId: string;
+  sdrId: string;
+  revision: number;
+  authorLabel: string;
+  status: SdrReviewStatus;
+  body: string;
+  createdAt: string;
+}
+
+export interface SdrRecordDetailResponse {
+  record: SdrRecordDetail;
+  revisions: SdrRevisionSummary[];
+  evidence: SdrEvidenceSummary[];
+  reviews: SdrReviewSummary[];
+}
+
+export interface SdrFrontmatterFieldDiff {
+  field: string;
+  before: string | number | string[] | null;
+  after: string | number | string[] | null;
+}
+
+export interface SdrDiffLine {
+  kind: "context" | "add" | "remove";
+  oldLine?: number;
+  newLine?: number;
+  text: string;
+}
+
+export interface SdrDiffHunk {
+  oldStart: number;
+  oldCount: number;
+  newStart: number;
+  newCount: number;
+  lines: SdrDiffLine[];
+}
+
+export interface SdrSectionDiff {
+  heading: string;
+  status: "unchanged" | "added" | "removed" | "modified";
+  addedLines: number;
+  removedLines: number;
+  hunks: SdrDiffHunk[];
+}
+
+export interface SdrRevisionDiffSummary {
+  unchanged: boolean;
+  frontmatterChanges: number;
+  addedSections: number;
+  removedSections: number;
+  modifiedSections: number;
+  unchangedSections: number;
+  addedLines: number;
+  removedLines: number;
+  truncated?: boolean;
+}
+
+export interface SdrRevisionDiffResponse {
+  sdrId: string;
+  fromRevision: number;
+  toRevision: number;
+  frontmatter: SdrFrontmatterFieldDiff[];
+  sections: SdrSectionDiff[];
+  summary: SdrRevisionDiffSummary;
+}
+
+export interface CreateSdrReviewRequest {
+  body: string;
+  status?: SdrReviewStatus;
+  authorLabel?: string;
+  revision?: number;
+}
+
 export type DashboardAnalyticsEvent =
   | { name: "quick_connect_viewed"; occurredAt: string }
   | { name: "quick_connect_selected"; method: QuickConnectMethod; occurredAt: string }

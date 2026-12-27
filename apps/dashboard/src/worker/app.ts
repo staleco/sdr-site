@@ -3,6 +3,14 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { handleAnalyticsEvent } from "./analytics";
 import { handleApproveDeviceAuth, handleDenyDeviceAuth, handleGetDeviceAuth } from "./device-auth";
 import {
+  handleAddRecordReview,
+  handleDeleteRecord,
+  handleGetRecord,
+  handleGetRecordDiff,
+  handleListRecords,
+  handleSearchRecords,
+} from "./records";
+import {
   handleAccountMe,
   handleCreateKey,
   handleDeleteAccount,
@@ -84,6 +92,8 @@ export function createBffApp(deps: BffDependencies) {
     "/api/usage",
     "/api/analytics",
     "/api/device-auth/*",
+    "/api/records",
+    "/api/records/*",
   ] as const) {
     app.use(path, requireAuthEnabled, requireSession);
   }
@@ -108,6 +118,22 @@ export function createBffApp(deps: BffDependencies) {
   );
   app.post("/api/device-auth/:userCode/deny", (c) =>
     handleDenyDeviceAuth(c.req.raw, c.req.param("userCode"), c.get("userId"), deps.sdrApi),
+  );
+  app.get("/api/records", (c) => handleListRecords(c.req.raw, c.get("userId"), deps.sdrApi));
+  app.get("/api/records/search", (c) =>
+    handleSearchRecords(c.req.raw, c.get("userId"), deps.sdrApi),
+  );
+  app.get("/api/records/:sdrId", (c) =>
+    handleGetRecord(c.req.raw, c.req.param("sdrId"), c.get("userId"), deps.sdrApi),
+  );
+  app.get("/api/records/:sdrId/diff", (c) =>
+    handleGetRecordDiff(c.req.raw, c.req.param("sdrId"), c.get("userId"), deps.sdrApi),
+  );
+  app.post("/api/records/:sdrId/reviews", (c) =>
+    handleAddRecordReview(c.req.raw, c.req.param("sdrId"), c.get("userId"), deps.sdrApi),
+  );
+  app.delete("/api/records/:sdrId", (c) =>
+    handleDeleteRecord(c.req.raw, c.req.param("sdrId"), c.get("userId"), deps.sdrApi),
   );
 
   app.all("/api/*", (c) => {

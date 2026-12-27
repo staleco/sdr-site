@@ -30,6 +30,7 @@ function Navigation({
 }: { count?: number; tablet: boolean; restricted: boolean }) {
   const docs = documentationUrl();
   const overview = useLinkProps({ to: "/", activeOptions: { exact: true } });
+  const records = useLinkProps({ to: "/records" });
   const keys = useLinkProps({ to: "/keys" });
   const usage = useLinkProps({ to: "/usage" });
   const settings = useLinkProps({ to: "/settings" });
@@ -41,6 +42,14 @@ function Navigation({
         active={restricted || !!overview["aria-current"]}
       >
         Overview
+      </NavigationItem>
+      <NavigationItem
+        {...records}
+        href={records.href ?? "/records"}
+        disabled={restricted}
+        active={!restricted && !!records["aria-current"]}
+      >
+        Records
       </NavigationItem>
       <NavigationItem
         {...keys}
@@ -84,6 +93,13 @@ function MobileAction({ path, restricted }: { path: string; restricted: boolean 
     ) : null;
   }
   if (path === "/settings") return <span className={styles.back}>Settings</span>;
+  if (path.startsWith("/records/")) {
+    return (
+      <Link to="/records" className={styles.back}>
+        ← Records
+      </Link>
+    );
+  }
   return path === "/keys/new" ? (
     <Link to="/keys" className={styles.back}>
       ← Keys
