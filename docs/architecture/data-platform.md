@@ -191,7 +191,7 @@ Explain the limits of locating expired marketing sessions without creating a new
    processing (`us` region configured for the `SDR` project, with `anonymize_ips: true`, `GeoIP`
    disabled, and `30d` replay retention) and any proxy, and verify network metadata (including IP
    address and user agent), access, retention, transfers and deletion. Marketing builds emit
-   `_headers` from `VITE_WAITLIST_ANALYTICS` and `VITE_POSTHOG_REGION` so `connect-src`,
+   `_headers` from `VITE_MARKETING_ANALYTICS` and `VITE_POSTHOG_REGION` so `connect-src`,
    `worker-src`, and `style-src-elem` allow pre-bundled `posthog-js` only when collection is
    enabled while keeping `script-src` free of remote PostHog hosts.
 2. **Before rollout:** use synthetic sessions to verify no analytics traffic before consent, after

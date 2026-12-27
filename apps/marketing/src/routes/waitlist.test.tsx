@@ -34,7 +34,7 @@ describe("waitlist challenge", () => {
   afterAll(() => ScrollTrigger.disable());
 
   beforeEach(() => {
-    vi.stubEnv("VITE_WAITLIST_ANALYTICS", undefined);
+    vi.stubEnv("VITE_MARKETING_ANALYTICS", undefined);
     vi.stubEnv("VITE_WAITLIST_INTAKE", "true");
     vi.stubEnv("VITE_TURNSTILE_SITE_KEY", undefined);
     vi.stubGlobal("fetch", signup.mockResolvedValue(Response.json({ data: { accepted: true } })));

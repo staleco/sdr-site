@@ -89,7 +89,7 @@ See [SDR-0002](../systems/0002-waitlist-and-transactional-email.md) for private 
 | Owner | Settings | How the change takes effect |
 | --- | --- | --- |
 | [GitHub Environment secrets](deployment-github.md#environment-settings) | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | The publish step reads the selected environment's credentials on a new manual run. These do not configure the running Worker. |
-| GitHub `sdr-staging` environment variables | `VITE_WAITLIST_ORIGIN`, `VITE_WAITLIST_INTAKE`, `VITE_TURNSTILE_SITE_KEY`, `VITE_WAITLIST_ANALYTICS` | Public inputs compiled into Marketing. Deploy **Marketing → staging**, then reload. |
+| GitHub `sdr-staging` environment variables | `VITE_WAITLIST_ORIGIN`, `VITE_WAITLIST_INTAKE`, `VITE_TURNSTILE_SITE_KEY`, `VITE_MARKETING_ANALYTICS` | Public inputs compiled into Marketing. Deploy **Marketing → staging**, then reload. |
 | [Email Worker dashboard](deployment-cloudflare.md#waitlist-runtime-settings) | `WAITLIST_ORIGIN`, `TURNSTILE_HOSTNAMES`, `WAITLIST_INTAKE`, `WAITLIST_DISPATCH` as **Text**; `TURNSTILE_SECRET` as an encrypted **Secret** | Deploy settings on the matching Worker. Use the same widget as Marketing. `WAITLIST_DIAGNOSTICS` is optional staging-only **Text**. |
 | [Email Wrangler configuration](../../apps/email/wrangler.jsonc) | `WAITLIST_DB`, `SIGNUP_LIMIT`, `EMAIL`, `EMAIL_FROM`, Cron Trigger and compatibility date | Publish the reviewed Email revision to the matching target. Provision and migrate D1 separately. |
 | [Cloudflare routing and Access](deployment-cloudflare.md#verify-the-marketing-deployment) | Marketing declares the staging Custom Domain. Cloudflare dashboard owns the Email `/waitlist/*` route and Access application. | Check HTTPS, both routing assignments and policy coverage independently of the build. |
@@ -248,7 +248,7 @@ Pasting the SQL into the dashboard would bypass Wrangler's migration history.
   output via [`securityHeadersPlugin`](../../packages/dev-runtime/src/security-headers.ts)
   with strict CSP (narrowing `script-src`/`frame-src` to Turnstile only when
   `VITE_WAITLIST_INTAKE=true`, `connect-src` to the selected PostHog ingest host only when
-  `VITE_WAITLIST_ANALYTICS=true`, and `Referrer-Policy: no-referrer` on `/verify` and
+  `VITE_MARKETING_ANALYTICS=true`, and `Referrer-Policy: no-referrer` on `/verify` and
   `/unsubscribe`). Clerk apps (`accounts`, `dashboard`, `admin`) similarly narrow their
   Clerk FAPI origin from `VITE_CLERK_PUBLISHABLE_KEY` at build time, while HSTS remains
   managed at the Cloudflare zone edge.
@@ -260,7 +260,7 @@ The following public build inputs must all be set for the marketing app to offer
 
 | Variable | Required value |
 | --- | --- |
-| `VITE_WAITLIST_ANALYTICS` | Exactly `true` |
+| `VITE_MARKETING_ANALYTICS` | Exactly `true` |
 | `VITE_POSTHOG_REGION` | `eu` or `us`, matching the reviewed project |
 | `VITE_POSTHOG_PROJECT_TOKEN` | Public `phc_` project token, never a personal API key |
 

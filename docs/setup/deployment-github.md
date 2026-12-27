@@ -83,8 +83,8 @@ Under **Environment variables** in `sdr-production`, configure optional Marketin
 | --- | --- |
 | `VITE_WAITLIST_INTAKE` | `false` (enable only after launch checks pass) |
 | `VITE_TURNSTILE_SITE_KEY` | Public site key from the managed Turnstile widget (optional while intake is off) |
-| `VITE_WAITLIST_ANALYTICS` | `false` |
-| `VITE_POSTHOG_PROJECT_TOKEN` | Public PostHog project token (`phc_...`) for Marketing when `VITE_WAITLIST_ANALYTICS=true` |
+| `VITE_MARKETING_ANALYTICS` | `false` |
+| `VITE_POSTHOG_PROJECT_TOKEN` | Public PostHog project token (`phc_...`) for Marketing when `VITE_MARKETING_ANALYTICS=true` |
 | `VITE_POSTHOG_REGION` | `us` (PostHog Cloud region; adds ingest host to Marketing `connect-src` when analytics is enabled) |
 | `VITE_AUTH_ENABLED` | `false` (set `true` at launch to show Marketing `Sign In` / Accounts buttons and enable Dashboard) |
 | `VITE_ACCOUNTS_URL` | `https://auth.staleco.com` (used by Marketing only when `VITE_AUTH_ENABLED=true`) |

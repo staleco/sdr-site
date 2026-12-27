@@ -25,7 +25,7 @@ At the same time, we must preserve strict security boundaries:
 
 1. **Pre-bundled `posthog-js` in `apps/marketing` only:** Lazy-load
    `posthog-js/dist/module.full.no-external` with `disable_external_dependency_loading: true` when
-   `VITE_WAITLIST_ANALYTICS="true"` and valid `VITE_POSTHOG_PROJECT_TOKEN` and
+   `VITE_MARKETING_ANALYTICS="true"` and valid `VITE_POSTHOG_PROJECT_TOKEN` and
    `VITE_POSTHOG_REGION` (`us` | `eu`) are configured. Keep `script-src` strict (no remote PostHog
    script hosts). Allow `worker-src 'self' blob:` (Session Replay compression worker) and
    `style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com` (Survey styles) only when

@@ -48,7 +48,7 @@ describe("PostHog SDK runtime", () => {
 
   it("validates env config and identifies private waitlist link paths", () => {
     expect(readPostHogConfig()).toBeUndefined();
-    vi.stubEnv("VITE_WAITLIST_ANALYTICS", "true");
+    vi.stubEnv("VITE_MARKETING_ANALYTICS", "true");
     vi.stubEnv("VITE_POSTHOG_PROJECT_TOKEN", "phc_syntheticprojecttoken");
     vi.stubEnv("VITE_POSTHOG_REGION", "us");
     expect(readPostHogConfig()).toEqual({

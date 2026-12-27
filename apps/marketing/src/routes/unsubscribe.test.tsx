@@ -26,7 +26,7 @@ describe("waitlist removal", () => {
   afterAll(() => ScrollTrigger.disable());
 
   beforeEach(() => {
-    vi.stubEnv("VITE_WAITLIST_ANALYTICS", "true");
+    vi.stubEnv("VITE_MARKETING_ANALYTICS", "true");
     vi.stubEnv("VITE_POSTHOG_PROJECT_TOKEN", "phc_syntheticprojecttoken");
     vi.stubEnv("VITE_POSTHOG_REGION", "eu");
     createAnalyticsPreferences().grant();

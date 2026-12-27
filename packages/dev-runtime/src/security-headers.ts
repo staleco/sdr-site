@@ -33,7 +33,7 @@ export function clerkFapiOrigin(publishableKey?: string): string | undefined {
 }
 
 export function postHogIngestOrigin(env: Record<string, string | undefined>): string | undefined {
-  if (env.VITE_WAITLIST_ANALYTICS !== "true") return;
+  if (env.VITE_MARKETING_ANALYTICS !== "true") return;
   const region = env.VITE_POSTHOG_REGION;
   if (region === "eu" || region === "us") return POSTHOG_INGEST_ORIGINS[region];
   return;

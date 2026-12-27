@@ -46,7 +46,7 @@ describe("marketing PostHog SDK integration", () => {
 
   beforeEach(() => {
     vi.stubEnv("VITE_WAITLIST_INTAKE", undefined);
-    vi.stubEnv("VITE_WAITLIST_ANALYTICS", "true");
+    vi.stubEnv("VITE_MARKETING_ANALYTICS", "true");
     vi.stubEnv("VITE_POSTHOG_PROJECT_TOKEN", token);
     vi.stubEnv("VITE_POSTHOG_REGION", "us");
     HTMLElement.prototype.scrollIntoView = vi.fn();
@@ -62,8 +62,8 @@ describe("marketing PostHog SDK integration", () => {
   });
 
   it.each([
-    ["VITE_WAITLIST_ANALYTICS", undefined],
-    ["VITE_WAITLIST_ANALYTICS", "false"],
+    ["VITE_MARKETING_ANALYTICS", undefined],
+    ["VITE_MARKETING_ANALYTICS", "false"],
     ["VITE_POSTHOG_PROJECT_TOKEN", "private-token"],
     ["VITE_POSTHOG_REGION", "https://example.test"],
   ])("stays dormant with invalid configuration: %s = %s", async (key, value) => {

@@ -41,7 +41,7 @@ describe("security-headers", () => {
 
     const on = buildCsp("marketing", {
       VITE_WAITLIST_INTAKE: "true",
-      VITE_WAITLIST_ANALYTICS: "true",
+      VITE_MARKETING_ANALYTICS: "true",
       VITE_POSTHOG_REGION: "eu",
     });
     expect(on).toContain("script-src 'self' https://challenges.cloudflare.com;");
@@ -54,13 +54,13 @@ describe("security-headers", () => {
 
   it("validates PostHog region selection strictly", () => {
     expect(
-      postHogIngestOrigin({ VITE_WAITLIST_ANALYTICS: "false", VITE_POSTHOG_REGION: "us" }),
+      postHogIngestOrigin({ VITE_MARKETING_ANALYTICS: "false", VITE_POSTHOG_REGION: "us" }),
     ).toBeUndefined();
     expect(
-      postHogIngestOrigin({ VITE_WAITLIST_ANALYTICS: "true", VITE_POSTHOG_REGION: "ap" }),
+      postHogIngestOrigin({ VITE_MARKETING_ANALYTICS: "true", VITE_POSTHOG_REGION: "ap" }),
     ).toBeUndefined();
     expect(
-      postHogIngestOrigin({ VITE_WAITLIST_ANALYTICS: "true", VITE_POSTHOG_REGION: "us" }),
+      postHogIngestOrigin({ VITE_MARKETING_ANALYTICS: "true", VITE_POSTHOG_REGION: "us" }),
     ).toBe("https://us.i.posthog.com");
   });
 
@@ -86,7 +86,7 @@ describe("security-headers", () => {
     for (const app of ["marketing", "dashboard", "admin"] as const) {
       const output = renderAssetHeaders(app, {
         VITE_WAITLIST_INTAKE: "true",
-        VITE_WAITLIST_ANALYTICS: "true",
+        VITE_MARKETING_ANALYTICS: "true",
         VITE_POSTHOG_REGION: "eu",
         VITE_CLERK_PUBLISHABLE_KEY: `pk_test_${btoa("clerk.staging.sdr.staleco.com$")}`,
       });

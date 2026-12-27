@@ -35,7 +35,7 @@ export function isPrivateAnalyticsPath(pathname: string): boolean {
 }
 
 export function readPostHogConfig(): PostHogClientConfig | undefined {
-  if (import.meta.env.VITE_WAITLIST_ANALYTICS !== "true") return;
+  if (import.meta.env.VITE_MARKETING_ANALYTICS !== "true") return;
   const token: unknown = import.meta.env.VITE_POSTHOG_PROJECT_TOKEN;
   const region: unknown = import.meta.env.VITE_POSTHOG_REGION;
   if (typeof token !== "string" || !/^phc_[a-zA-Z0-9]{16,128}$/.test(token)) return;

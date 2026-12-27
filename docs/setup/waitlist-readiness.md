@@ -121,7 +121,7 @@ fragments or sensitive data in telemetry.
 - [ ] Only after authorization for a controlled send and deployment, enable
   `WAITLIST_DISPATCH`, then `WAITLIST_INTAKE`, then set
   `VITE_WAITLIST_INTAKE=true` and deploy Marketing → staging. Keep
-  `VITE_WAITLIST_ANALYTICS=false`. Check the active build after deployment.
+  `VITE_MARKETING_ANALYTICS=false`. Check the active build after deployment.
 
 ### Follow one address through the lifecycle
 

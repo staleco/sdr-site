@@ -35,9 +35,9 @@ are declared in each workspace's `turbo.json`.
 | `VITE_WAITLIST_ORIGIN` | Marketing | Dev: `http://localhost:5173` / `127.0.0.1:5173`; Prod: unset | Fixed in `deploy.yml` (`https://sdr.staleco.com`) | Exact HTTPS origin required by the Marketing waitlist client before requesting challenges or submitting waitlist actions. |
 | `VITE_WAITLIST_INTAKE` | Marketing | Off (`false`) | `sdr-production` var (defaults to `false`) | Enables the browser Turnstile widget and `/waitlist/signup` submission in Marketing (and adds Cloudflare Turnstile to Marketing CSP). Must match `WAITLIST_INTAKE` on `sdr-email`. |
 | `VITE_TURNSTILE_SITE_KEY` | Marketing | Dev: Turnstile dummy key (`1x00000000000000000000AA`); Prod: unset | `sdr-production` var | Public Cloudflare Turnstile site key for waitlist signup. Production builds reject dummy test keys. |
-| `VITE_WAITLIST_ANALYTICS` | Marketing | Off (`false`) | `sdr-production` var (defaults to `false`) | Enables the opt-in Marketing analytics consent prompt and PostHog delivery (off by default). |
-| `VITE_POSTHOG_PROJECT_TOKEN` | Marketing | Unset | `sdr-production` var (optional) | Public PostHog project token (`phc_...`) used when `VITE_WAITLIST_ANALYTICS="true"`. |
-| `VITE_POSTHOG_REGION` | Marketing | Unset | `sdr-production` var (`us`) | PostHog ingestion region (`eu` or `us`) used when `VITE_WAITLIST_ANALYTICS="true"`; also adds the ingest origin to Marketing CSP. |
+| `VITE_MARKETING_ANALYTICS` | Marketing | Off (`false`) | `sdr-production` var (defaults to `false`) | Enables pre-bundled cookieless `posthog-js` analytics (autocapture, heatmaps, masked replay, surveys) on public Marketing pages with `/cookies` opt-out (off by default). |
+| `VITE_POSTHOG_PROJECT_TOKEN` | Marketing | Unset | `sdr-production` var (optional) | Public PostHog project token (`phc_...`) used when `VITE_MARKETING_ANALYTICS="true"`. |
+| `VITE_POSTHOG_REGION` | Marketing | Unset | `sdr-production` var (`us`) | PostHog ingestion region (`eu` or `us`) used when `VITE_MARKETING_ANALYTICS="true"`; also updates Marketing CSP (`connect-src`, `worker-src`, `style-src-elem`). |
 | `VITE_DASHBOARD_ANALYTICS` | Dashboard | Off (`false`) | `sdr-production` var (defaults to `false`) | Enables opt-in Dashboard analytics consent controls in Settings and `POST /api/analytics` calls (paired with `DASHBOARD_ANALYTICS` on `sdr-dashboard`). |
 
 ---
@@ -105,5 +105,5 @@ are declared in each workspace's `turbo.json`.
 | `VITE_WAITLIST_INTAKE` | GitHub `sdr-production` var (redeploy `marketing`) | `true` once waitlist gates pass | `true` or `false` |
 | `WAITLIST_INTAKE` / `WAITLIST_DISPATCH` | Cloudflare `sdr-email` Worker vars | `true` once waitlist gates pass | `true` or `false` |
 | `VITE_AUTH_ENABLED` | GitHub `sdr-production` var (redeploy `marketing` & `dashboard`) | `false` (default) | `true` |
-| `VITE_WAITLIST_ANALYTICS` | GitHub `sdr-production` var (redeploy `marketing`) | `false` (default) | Optional (`true` after policy review) |
+| `VITE_MARKETING_ANALYTICS` | GitHub `sdr-production` var (redeploy `marketing`) | `false` (default) | Optional (`true` after policy review) |
 | `VITE_DASHBOARD_ANALYTICS` / `DASHBOARD_ANALYTICS` | Build var + Cloudflare `sdr-dashboard` var | `false` (default) | Optional (`true` after policy review) |
