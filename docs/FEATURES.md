@@ -40,7 +40,7 @@ in [ADRs](decisions/README.md).
 - [x] Offline checks for [resend and abuse controls](setup/waitlist-readiness.md#resend-limits-and-abuse-prevention-a23) and [retention and delivery recovery](setup/waitlist-readiness.md#exercise-failure-and-recovery)
 - [ ] Complete [staging acceptance](setup/waitlist-readiness.md#controlled-staging-test), including the [deferred lifecycle retest](setup/waitlist-readiness.md#follow-one-address-through-the-lifecycle) with browser, D1, queue and inbox evidence
 - [ ] **Public intake blocked:** meet the [production launch criteria](setup/waitlist-readiness.md#production-activation) and verify the authorized production lifecycle
-- [x] Public capabilities & optional external documentation handoff (`Docs ↗` via `VITE_DOCS_URL` with `/capabilities` fallback and consented `marketing_docs_clicked`, plus `Sign In` gated behind `VITE_MARKETING_SIGN_IN=true` and `VITE_ACCOUNTS_URL`, off by default pre-launch)
+- [x] Public capabilities & optional external documentation handoff (`Docs ↗` via `VITE_DOCS_URL` with `/capabilities` fallback and consented `marketing_docs_clicked`, plus `Sign In` and Dashboard access gated behind `VITE_AUTH_ENABLED=true`, off by default pre-launch)
 
 ## `v0.2` — Auth, Dashboard Gating & Admin (`apps/dashboard`, `apps/admin`)
 

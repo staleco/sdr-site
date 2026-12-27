@@ -78,7 +78,7 @@ jobs:
           VITE_WAITLIST_INTAKE: ${{ vars.VITE_WAITLIST_INTAKE || 'false' }}
           VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
           VITE_WAITLIST_ANALYTICS: ${{ vars.VITE_WAITLIST_ANALYTICS || 'false' }}
-          VITE_MARKETING_SIGN_IN: ${{ vars.VITE_MARKETING_SIGN_IN || 'false' }}
+          VITE_AUTH_ENABLED: ${{ vars.VITE_AUTH_ENABLED || 'false' }}
           VITE_ACCOUNTS_URL: ${{ vars.VITE_ACCOUNTS_URL }}
           VITE_DOCS_URL: ${{ vars.VITE_DOCS_URL }}
         run: |
@@ -94,6 +94,7 @@ jobs:
         if: inputs.application == 'dashboard'
         working-directory: apps/dashboard
         env:
+          VITE_AUTH_ENABLED: ${{ vars.VITE_AUTH_ENABLED || 'false' }}
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
           VITE_ACCOUNTS_URL: ${{ vars.VITE_ACCOUNTS_URL }}
           VITE_MARKETING_URL: ${{ vars.VITE_MARKETING_URL }}

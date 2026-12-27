@@ -2,7 +2,7 @@ import { ApiError } from "@staleco/sdr-api-client";
 import { BrandLockup, Button, InlineAlert, LinkButton } from "@staleco/sdr-components";
 import { useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { dashboardSignInUrl } from "../lib/accounts-url";
+import { dashboardSignInUrl, waitlistUrl } from "../lib/accounts-url";
 import styles from "./SessionNotice.module.css";
 
 export function SessionNotice({ children, error }: { children: ReactNode; error?: boolean }) {
@@ -11,6 +11,16 @@ export function SessionNotice({ children, error }: { children: ReactNode; error?
       <BrandLockup />
       <InlineAlert tone={error ? "error" : "info"}>{children}</InlineAlert>
     </main>
+  );
+}
+
+export function DashboardPreLaunchNotice() {
+  const waitlistHref = waitlistUrl();
+  return (
+    <SessionNotice>
+      SDR isn’t open for sign-in yet. Join the waitlist to be notified when access opens.
+      {waitlistHref && <LinkButton href={waitlistHref}>Join Waitlist</LinkButton>}
+    </SessionNotice>
   );
 }
 

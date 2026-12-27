@@ -59,6 +59,7 @@ management are hosted by `staleco/auth` (`https://auth.staleco.com`).
 | [BFF API reference](docs/architecture/bff-api.md) | Same-origin `/api/*` contracts, Clerk session rules, error envelopes |
 | [Design system](docs/architecture/design-system.md) | Figma-synced tokens, typography, brand assets, and React components |
 | [Deployment guide](docs/setup/deployment.md) | Cloudflare Workers Static Assets, Clerk env vars, bindings, rollbacks |
+| [Environment variables](docs/setup/environment-variables.md) | Consolidated reference for `VITE_*` build vars, Worker secrets, bindings, and launch switches |
 | [Cloudflare deployment setup](docs/setup/deployment-cloudflare.md) | Staging domain, token permissions, D1 and verification |
 | [Deploy from GitHub Actions](docs/setup/deployment-github.md) | GitHub Environments, manual deployment and troubleshooting |
 | [Waitlist troubleshooting](docs/setup/waitlist-troubleshooting.md) | Trace a failed signup from browser challenge through inbox delivery |

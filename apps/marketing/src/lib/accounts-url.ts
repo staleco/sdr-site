@@ -20,16 +20,14 @@ export function resolveAccountsUrl(rawValue?: string) {
   }
 }
 
-export function isMarketingSignInEnabled(
-  flag: string | undefined = import.meta.env.VITE_MARKETING_SIGN_IN,
-) {
+export function isAuthEnabled(flag: string | undefined = import.meta.env.VITE_AUTH_ENABLED) {
   return flag === "true";
 }
 
 export function buildAccountsHref(
   path: "/" | "/sign-in" = "/",
   rawBase: string | undefined = import.meta.env.VITE_ACCOUNTS_URL,
-  enabled: boolean = isMarketingSignInEnabled(),
+  enabled: boolean = isAuthEnabled(),
 ) {
   if (!enabled) return;
   const base = resolveAccountsUrl(rawBase);

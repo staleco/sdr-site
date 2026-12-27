@@ -68,6 +68,13 @@ export function createBffApp(deps: BffDependencies) {
     return c.json(body, 200);
   });
 
+  const requireAuthEnabled: MiddlewareHandler = async (c, next) => {
+    if (deps.authEnabled === false) {
+      c.header("Cache-Control", "no-store");
+      return c.json(errorResponse("unavailable", "Dashboard is not open yet"), 503);
+    }
+    await next();
+  };
   const requireSession = sessionMiddleware(deps.verifySession);
   for (const path of [
     "/api/me",
@@ -76,7 +83,7 @@ export function createBffApp(deps: BffDependencies) {
     "/api/usage",
     "/api/analytics",
   ] as const) {
-    app.use(path, requireSession);
+    app.use(path, requireAuthEnabled, requireSession);
   }
 
   app.get("/api/me", (c) => handleAccountMe(c.req.raw, c.get("userId"), deps.sdrApi));

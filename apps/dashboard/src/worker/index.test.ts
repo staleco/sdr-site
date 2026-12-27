@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import worker from "./index";
 
 const authenticateRequest = vi.hoisted(() => vi.fn<(request: Request) => Promise<unknown>>());
@@ -25,8 +25,13 @@ const env = {
 };
 
 beforeEach(() => {
+  vi.stubEnv("VITE_AUTH_ENABLED", "true");
   authenticateRequest.mockReset();
   env.SDR_API.fetch.mockReset();
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 function request() {
@@ -147,4 +152,21 @@ it.each([
 it("sanitizes Clerk failures", async () => {
   authenticateRequest.mockRejectedValueOnce(new Error("private verifier details"));
   await expectDenied(await worker.fetch(request(), env));
+});
+
+it("fails closed with 503 on protected endpoints by default until VITE_AUTH_ENABLED is true", async () => {
+  for (const flag of [undefined, "", "false", "1", "TRUE"]) {
+    vi.stubEnv("VITE_AUTH_ENABLED", flag);
+    const health = await worker.fetch(new Request("https://dashboard.example/api/health"), env);
+    expect(health.status).toBe(200);
+
+    const me = await worker.fetch(request(), env);
+    expect(me.status).toBe(503);
+    expect(me.headers.get("Cache-Control")).toBe("no-store");
+    await expect(me.json()).resolves.toEqual({
+      error: { code: "unavailable", message: "Dashboard is not open yet" },
+    });
+  }
+  expect(authenticateRequest).not.toHaveBeenCalled();
+  expect(env.SDR_API.fetch).not.toHaveBeenCalled();
 });

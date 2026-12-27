@@ -14,7 +14,7 @@ and `docs/` files are target locations populated as the monorepo is scaffolded.)
 | Why was a monorepo, Clerk, or BFF + Service Binding design choice made?       | [Architecture](../../docs/architecture/overview.md) and [ADRs](../../docs/decisions/README.md) |
 | How do I configure Clerk, Service Bindings, and deploy on Cloudflare Workers? | [Deployment Guide](../../docs/setup/deployment.md)                                             |
 | What comes next across marketing, accounts, API keys, and telemetry?          | [Roadmap](../../docs/roadmap.md)                                                               |
-| What environment variables configure local dev and Workers bindings?          | [`.env.example`](../../.env.example) and [Deployment Guide](../../docs/setup/deployment.md)    |
+| What environment variables configure local dev and Workers bindings?          | [Environment Variables](../../docs/setup/environment-variables.md), [`.env.example`](../../.env.example), and [Deployment Guide](../../docs/setup/deployment.md) |
 | How should an agent work on a task in this repository?                        | [AGENTS.md](../../AGENTS.md) for common rules; `.codex/` for task guidance                     |
 
 ## Ownership checks

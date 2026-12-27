@@ -26,8 +26,8 @@ describe("CapabilitiesPage", () => {
     expect(screen.queryByRole("link", { name: /sign in to mint scoped keys/i })).toBeNull();
   });
 
-  it("renders the sign-in CTA when VITE_MARKETING_SIGN_IN is enabled", () => {
-    vi.stubEnv("VITE_MARKETING_SIGN_IN", "true");
+  it("renders the sign-in CTA when VITE_AUTH_ENABLED is enabled", () => {
+    vi.stubEnv("VITE_AUTH_ENABLED", "true");
     render(<CapabilitiesPage />);
     expect(screen.getByRole("link", { name: /sign in to mint scoped keys/i })).toHaveAttribute(
       "href",

@@ -104,8 +104,8 @@ describe("MarketingHomePage", () => {
     expect(screen.getByRole("link", { name: "COOKIES" })).toHaveAttribute("href", "/cookies");
   });
 
-  it("renders accounts sign-in links when VITE_MARKETING_SIGN_IN is enabled", async () => {
-    vi.stubEnv("VITE_MARKETING_SIGN_IN", "true");
+  it("renders accounts sign-in links when VITE_AUTH_ENABLED is enabled", async () => {
+    vi.stubEnv("VITE_AUTH_ENABLED", "true");
     renderMarketingShell();
     const signInLinks = await screen.findAllByRole("link", { name: /^SIGN IN$/i });
     expect(signInLinks[0]).toHaveAttribute(
@@ -116,7 +116,7 @@ describe("MarketingHomePage", () => {
 
   it("keeps signup available without rendering unconfigured sign-in links", async () => {
     vi.stubEnv("DEV", false);
-    vi.stubEnv("VITE_MARKETING_SIGN_IN", "true");
+    vi.stubEnv("VITE_AUTH_ENABLED", "true");
     vi.stubEnv("VITE_ACCOUNTS_URL", undefined);
     renderMarketingShell();
     expect(await screen.findByRole("textbox", { name: "Email address" })).toBeEnabled();

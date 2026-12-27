@@ -5,6 +5,7 @@ import type { BffEnv } from "./types";
 export default {
   fetch(request: Request, env: BffEnv): Response | Promise<Response> {
     const app = createBffApp({
+      authEnabled: import.meta.env.VITE_AUTH_ENABLED === "true",
       verifySession: (req) =>
         verifyClerkSession(req, env, { app: "dashboard", origin: env.DASHBOARD_ORIGIN }),
       sdrApi: env.SDR_API,

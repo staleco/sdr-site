@@ -91,11 +91,24 @@ export function dashboardSignInUrl(pathname: string) {
   return buildAccountsSignInUrl(dashboardDestination(pathname));
 }
 
-export function documentationUrl() {
+export function isAuthEnabled(flag: string | undefined = import.meta.env.VITE_AUTH_ENABLED) {
+  return flag === "true";
+}
+
+function resolveMarketingUrl() {
   const base =
     import.meta.env.VITE_MARKETING_URL || (import.meta.env.DEV ? "http://127.0.0.1:5173" : "");
-  const url = deployedUrl(base);
+  return deployedUrl(base);
+}
+
+export function documentationUrl() {
+  const url = resolveMarketingUrl();
   return url && new URL("/capabilities", url).href;
+}
+
+export function waitlistUrl() {
+  const url = resolveMarketingUrl();
+  return url && new URL("/#waitlist", url).href;
 }
 
 export function buildAccountsSignInUrl(

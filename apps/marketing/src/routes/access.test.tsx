@@ -21,8 +21,8 @@ describe("AccessPage", () => {
     expect(screen.queryByRole("link", { name: /open accounts overview/i })).toBeNull();
   });
 
-  it("links to the accounts portal when VITE_MARKETING_SIGN_IN is enabled", () => {
-    vi.stubEnv("VITE_MARKETING_SIGN_IN", "true");
+  it("links to the accounts portal when VITE_AUTH_ENABLED is enabled", () => {
+    vi.stubEnv("VITE_AUTH_ENABLED", "true");
     render(<AccessPage />);
 
     expect(screen.getByRole("link", { name: /sign in to accounts/i })).toHaveAttribute(
@@ -37,7 +37,7 @@ describe("AccessPage", () => {
 
   it("omits sign-in links in production when Accounts is unconfigured or unsafe", () => {
     vi.stubEnv("DEV", false);
-    vi.stubEnv("VITE_MARKETING_SIGN_IN", "true");
+    vi.stubEnv("VITE_AUTH_ENABLED", "true");
     for (const value of [
       undefined,
       "",

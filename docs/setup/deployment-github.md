@@ -60,6 +60,9 @@ to decide whether to publish Marketing, publish Email or deploy dashboard settin
 
 ## Environment settings
 
+See the [Environment Variables Reference](environment-variables.md) for the complete list of
+build-time `VITE_*` variables, Cloudflare Worker secrets, and bindings across all apps.
+
 Open **Settings → Environments** in the GitHub repository and configure **`sdr-production`**
 before the first run. Otherwise GitHub can
 [create a missing environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
@@ -81,8 +84,8 @@ Under **Environment variables** in `sdr-production`, configure optional Marketin
 | `VITE_WAITLIST_INTAKE` | `false` (enable only after launch checks pass) |
 | `VITE_TURNSTILE_SITE_KEY` | Public site key from the managed Turnstile widget (optional while intake is off) |
 | `VITE_WAITLIST_ANALYTICS` | `false` |
-| `VITE_MARKETING_SIGN_IN` | `false` (set `true` at launch to show Marketing `Sign In` / Accounts buttons) |
-| `VITE_ACCOUNTS_URL` | `https://auth.staleco.com` (used by Marketing only when `VITE_MARKETING_SIGN_IN=true`) |
+| `VITE_AUTH_ENABLED` | `false` (set `true` at launch to show Marketing `Sign In` / Accounts buttons and enable Dashboard) |
+| `VITE_ACCOUNTS_URL` | `https://auth.staleco.com` (used by Marketing only when `VITE_AUTH_ENABLED=true`) |
 | `VITE_DOCS_URL` | Optional external/path docs URL (e.g. `https://sdr.staleco.com/docs`) |
 
 Marketing always compiles with `VITE_WAITLIST_ORIGIN=https://sdr.staleco.com`. Neither Email
@@ -98,6 +101,7 @@ Set the following **environment variables** in `sdr-production` before deploying
 
 | Variable | Value | Build |
 | --- | --- | --- |
+| `VITE_AUTH_ENABLED` | `false` pre-launch; `true` at launch | Marketing and Dashboard |
 | `VITE_CLERK_PUBLISHABLE_KEY` | Publishable key for the shared `staleco.com` Clerk instance | Dashboard and Admin |
 | `VITE_MARKETING_URL` | `https://sdr.staleco.com` | Dashboard |
 | `VITE_ACCOUNTS_URL` | `https://auth.staleco.com` | Dashboard and Admin |

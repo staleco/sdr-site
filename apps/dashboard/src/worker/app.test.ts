@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createBffApp } from "./app";
 
 describe("dashboard BFF app", () => {
@@ -84,5 +84,35 @@ describe("dashboard BFF app", () => {
       expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
       expect(response.headers.get("Permissions-Policy")).toContain("camera=()");
     }
+  });
+
+  it("fails closed with 503 on protected routes when authEnabled is false while keeping health 200", async () => {
+    const verifySession = vi.fn(async () => ({ userId: "user_test_123" }));
+    const sdrFetch = vi.fn<typeof fetch>();
+    const app = createBffApp({
+      authEnabled: false,
+      verifySession,
+      sdrApi: { fetch: sdrFetch },
+    });
+
+    const health = await app.request("/api/health");
+    expect(health.status).toBe(200);
+
+    for (const [method, path] of [
+      ["GET", "/api/me"],
+      ["GET", "/api/keys"],
+      ["DELETE", "/api/keys/key_1"],
+      ["GET", "/api/usage"],
+      ["POST", "/api/analytics"],
+    ] as const) {
+      const response = await app.request(path, { method });
+      expect(response.status).toBe(503);
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+      await expect(response.json()).resolves.toEqual({
+        error: { code: "unavailable", message: "Dashboard is not open yet" },
+      });
+    }
+    expect(verifySession).not.toHaveBeenCalled();
+    expect(sdrFetch).not.toHaveBeenCalled();
   });
 });

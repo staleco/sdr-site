@@ -4,8 +4,10 @@ import {
   buildAccountsSignInUrl,
   dashboardSignInUrl,
   documentationUrl,
+  isAuthEnabled,
   manageUrl,
   resolveAccountsUrl,
+  waitlistUrl,
 } from "./accounts-url";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -27,6 +29,7 @@ it("rejects missing, local and insecure destinations in deployed Dashboard build
     expect(resolveAccountsUrl()).toBeUndefined();
     expect(manageUrl("profile", "dark")).toBeUndefined();
     expect(documentationUrl()).toBeUndefined();
+    expect(waitlistUrl()).toBeUndefined();
     expect(() => buildAccountsSignInUrl()).toThrow("Dashboard sign-in is not configured");
   }
 });
@@ -38,6 +41,7 @@ it("builds Dashboard sign-in, settings management and documentation links cleanl
 
   expect(resolveAccountsUrl()).toBe("https://auth.staleco.com");
   expect(documentationUrl()).toBe("https://sdr.staleco.com/capabilities");
+  expect(waitlistUrl()).toBe("https://sdr.staleco.com/#waitlist");
   expect(buildAccountsSignInUrl()).toBe("https://auth.staleco.com/sign-in");
 
   for (const [pathname, expectedDestination] of [
@@ -80,4 +84,14 @@ it("defaults local dev origins to 127.0.0.1 ports", () => {
   vi.stubEnv("VITE_MARKETING_URL", "");
   expect(resolveAccountsUrl()).toBe("http://127.0.0.1:5177");
   expect(documentationUrl()).toBe("http://127.0.0.1:5173/capabilities");
+  expect(waitlistUrl()).toBe("http://127.0.0.1:5173/#waitlist");
+});
+
+it("defaults VITE_AUTH_ENABLED to false unless explicitly set to true", () => {
+  for (const flag of [undefined, "", "false", "1", "TRUE"]) {
+    vi.stubEnv("VITE_AUTH_ENABLED", flag);
+    expect(isAuthEnabled()).toBe(false);
+  }
+  vi.stubEnv("VITE_AUTH_ENABLED", "true");
+  expect(isAuthEnabled()).toBe(true);
 });

@@ -28,6 +28,7 @@ export interface VerifiedSession {
 export type VerifySessionFn = (request: Request) => Promise<VerifiedSession | null>;
 
 export interface BffDependencies {
+  authEnabled?: boolean;
   verifySession: VerifySessionFn;
   sdrApi?: ServiceFetcher;
   analytics?: AnalyticsDeliveryConfig;

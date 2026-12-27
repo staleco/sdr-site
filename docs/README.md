@@ -53,6 +53,7 @@ status, and the evidence behind it. To contribute, follow the
 ## Setup & Operations (`docs/setup/`)
 
 - [Deployment Guide](setup/deployment.md) — Cloudflare Workers Static Assets, Clerk environment variables, Service Bindings, and rollbacks
+- [Environment variables](setup/environment-variables.md) — consolidated reference for all `VITE_*` build vars, Worker secrets, bindings, and launch switches
 - [Cloudflare deployment setup](setup/deployment-cloudflare.md) — staging domain, deployment token, D1 migrations and live checks
 - [Deploy from GitHub Actions](setup/deployment-github.md) — GitHub Environments, manual Marketing and Email deployments, and troubleshooting
 - [Waitlist troubleshooting](setup/waitlist-troubleshooting.md) — browser symptoms, response codes, Siteverify, D1 and missing mail

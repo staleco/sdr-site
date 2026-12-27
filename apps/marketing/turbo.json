@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "env": [
-        "VITE_MARKETING_SIGN_IN",
+        "VITE_AUTH_ENABLED",
         "VITE_ACCOUNTS_URL",
         "VITE_DOCS_URL",
         "VITE_WAITLIST_INTAKE",

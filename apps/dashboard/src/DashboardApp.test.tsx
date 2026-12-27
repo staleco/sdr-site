@@ -7,6 +7,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DashboardApp } from "./DashboardApp";
+import { DashboardPreLaunchNotice } from "./components/SessionNotice";
 import { dashboardSignInUrl, resolveAccountsUrl } from "./lib/accounts-url";
 import { createDashboardRouter } from "./lib/router";
 import { requireSession } from "./lib/session";
@@ -599,4 +600,16 @@ it("requires typing DELETE before permanently deleting the SDR workspace and tra
 
   expect(await screen.findByRole("heading", { name: "Workspace inactive." })).toBeVisible();
   expect(deleted).toBe(true);
+});
+
+it("renders a pre-launch waitlist notice without sign-in links", () => {
+  vi.stubEnv("DEV", false);
+  vi.stubEnv("VITE_MARKETING_URL", "https://sdr.staleco.com");
+  render(<DashboardPreLaunchNotice />);
+  expect(screen.getByText(/isn’t open for sign-in yet/i)).toBeVisible();
+  expect(screen.getByRole("link", { name: "Join Waitlist" })).toHaveAttribute(
+    "href",
+    "https://sdr.staleco.com/#waitlist",
+  );
+  expect(screen.queryByRole("link", { name: /sign in/i })).toBeNull();
 });
