@@ -157,8 +157,8 @@ function Preferences({ workspace }: { workspace?: Limits }) {
             <DataRow label="Account Status">
               <span className={styles.connected}>Active</span>
             </DataRow>
-            <DataRow label="Daily Quota" strong>
-              {workspace.dailyQuota.toLocaleString("en-US")} req / day
+            <DataRow label="Monthly Quota" strong>
+              {workspace.dailyQuota.toLocaleString("en-US")} req / month
             </DataRow>
             <DataRow label="Active Key Cap" strong>
               {workspace.maxKeys} active keys

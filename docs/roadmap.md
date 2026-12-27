@@ -113,7 +113,7 @@ sign-in and identity management while SDR retains product authorization. The unr
   configuration and one-time reveal together on desktop and stacks them on narrow screens.
   Filtering, revocation confirmation, creation and copying use synthetic data in tests only.
 - Implemented protected `/usage` with 24-hour, 7-day and 30-day reporting windows, surface
-  filters, daily quota and per-key totals. Missing telemetry shows an unavailable state.
+  filters, monthly quota and per-key totals. Missing telemetry shows an unavailable state.
 - Implemented `packages/api-client` membership, key, and usage contracts, Dashboard BFF
   handlers (`GET /api/me` membership enrichment when `SDR_API` is bound, plus `/api/keys`,
   `/api/keys/:id`, `/api/usage`), fail-closed non-active portal gating (`waitlisted`,

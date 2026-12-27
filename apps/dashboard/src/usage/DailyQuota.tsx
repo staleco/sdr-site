@@ -16,7 +16,7 @@ export function DailyQuota({ quota, mobile }: DailyQuotaProps) {
   return (
     <MetricCard
       treatment="ledger"
-      label="Daily Quota"
+      label="Monthly Quota"
       value={quota ? formatNumber(quota.used) : "—"}
       unit={quota && `/ ${limit}`}
       meter={quota && { value: quota.used, max: quota.limit }}

@@ -141,7 +141,7 @@ it("renders active sessions read-only and routes session management to staleco/a
     "https://accounts.example.com/manage?view=sessions&product=sdr&destination=settings&theme=dark",
   );
   expect(screen.queryByRole("button", { name: /Revoke/ })).toBeNull();
-  expect(screen.getByText("1,000 req / day")).toBeVisible();
+  expect(screen.getByText("1,000 req / month")).toBeVisible();
   expect(request).toHaveBeenCalledTimes(1);
 });
 
@@ -473,7 +473,7 @@ it("gates non-active GET /api/me accounts before key queries and surfaces active
     }),
   );
   render(<DashboardApp />);
-  expect(await screen.findByText("1,000 req / day")).toBeVisible();
+  expect(await screen.findByText("1,000 req / month")).toBeVisible();
   expect(screen.getByText("5 active keys")).toBeVisible();
   expect(request).toHaveBeenCalledTimes(1);
 });

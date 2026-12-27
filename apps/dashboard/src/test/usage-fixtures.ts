@@ -41,7 +41,7 @@ function report(buckets: UsageWindow["points"], requests: number[], errors: numb
 
 const days = points(daily, false);
 export const usage: UsageSnapshot = {
-  quota: { ...active.quota, reset: "in 6h 14m · 00:00 UTC", surfaces: active.surfaces },
+  quota: { ...active.quota, reset: "Jan 1 · 00:00 UTC", surfaces: active.surfaces },
   firstKey: false,
   windows: {
     "30D": report(days, [8910, 4742, 1168, 0], 3),

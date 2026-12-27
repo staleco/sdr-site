@@ -128,7 +128,7 @@ literal `${SDR_API_KEY}` placeholder. The secret belongs to the mounted creation
 dismissal, leaving the screen, a session change or a browser `pagehide` clears the reveal.
 The [sample policy and responses](../../apps/dashboard/src/test/key-fixtures.ts) are test-only.
 
-[Usage](../../apps/dashboard/src/usage/Usage.tsx) shares the daily quota metric with Overview.
+[Usage](../../apps/dashboard/src/usage/Usage.tsx) shares the monthly quota metric with Overview.
 `RangeSelector` changes the reporting window for request metrics, surface shares and per-key
 totals. Today's quota stays fixed. `SeriesFilter` changes only the plotted series. `BarPlot`
 accepts optional axis labels so narrow layouts can show fewer ticks without dropping buckets.

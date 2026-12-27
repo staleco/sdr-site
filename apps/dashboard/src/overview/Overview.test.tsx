@@ -33,7 +33,7 @@ it("shows masked inventory, changes request ranges and copies the literal CLI te
   const keys = within(screen.getByRole("table", { name: "Active API keys" }));
   expect(keys.getAllByRole("rowheader")).toHaveLength(3);
   expect(keys.getByText("sdr_test_····4f9a")).toBeVisible();
-  expect(screen.getByRole("img", { name: "Quota used: 420 / 1,000 (42%)" })).toBeVisible();
+  expect(screen.getByRole("img", { name: "Quota used: 4,200 / 10,000 (42%)" })).toBeVisible();
   expect(screen.getByText("Peak 790")).toBeVisible();
   fireEvent.click(screen.getByRole("radio", { name: "24H" }));
   expect(screen.getByText("Peak 420")).toBeVisible();

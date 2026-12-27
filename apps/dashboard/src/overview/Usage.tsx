@@ -21,7 +21,7 @@ export function Quota({ snapshot }: OverviewProps) {
         <h2>
           <Link to="/usage">Quota &amp; Surface</Link>
         </h2>
-        Today
+        This month
       </div>
       {snapshot && surfaces ? (
         <>
@@ -36,7 +36,7 @@ export function Quota({ snapshot }: OverviewProps) {
           />
         </>
       ) : (
-        <p className={styles.unavailable}>Daily limits and usage by surface are unavailable.</p>
+        <p className={styles.unavailable}>Monthly limits and usage by surface are unavailable.</p>
       )}
     </section>
   );

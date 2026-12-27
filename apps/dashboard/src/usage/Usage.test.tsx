@@ -36,7 +36,9 @@ it("updates metrics, surface shares and masked key history together while preser
   expect(screen.getByRole("list", { name: /Requests by surface · 24H/ })).toHaveTextContent(
     "309 req · 54%",
   );
-  expect(screen.getByRole("img", { name: "Daily quota used: 420 / 1,000 (42%)" })).toBeVisible();
+  expect(
+    screen.getByRole("img", { name: "Monthly quota used: 4,200 / 10,000 (42%)" }),
+  ).toBeVisible();
 });
 
 it("filters only the plot and retains the chosen surface across windows", () => {

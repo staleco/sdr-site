@@ -36,7 +36,7 @@ function StatusBadge({ status }: { status: AccountStatus }) {
 
 function formatLimits(account: AdminAccountSummary) {
   const { maxActiveKeys, requestsPerDay } = account.limits;
-  return `${account.tier} · ${maxActiveKeys} keys · ${requestsPerDay}/day`;
+  return `${account.tier} · ${maxActiveKeys} keys · ${requestsPerDay.toLocaleString("en-US")}/mo`;
 }
 
 function Confirmation({

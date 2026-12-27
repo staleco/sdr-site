@@ -104,11 +104,11 @@ export function SurfaceQuota({
       <div className={styles.heading}>
         <h2>Surface &amp; Quota</h2>
         <span>
-          {range.toLowerCase()} share · Today
+          {range.toLowerCase()} share · This month
           {quota && (
             <span className={styles.tablet}>
               {" "}
-              · {percentage(quota.used, quota.limit)}% of daily limit
+              · {percentage(quota.used, quota.limit)}% of monthly limit
             </span>
           )}
         </span>
@@ -116,7 +116,7 @@ export function SurfaceQuota({
       {quota && data ? (
         <div className={styles.breakdown}>
           <QuotaDial
-            label="Daily quota used"
+            label="Monthly quota used"
             value={quota.used}
             max={quota.limit}
             breakdown={{
