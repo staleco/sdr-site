@@ -582,6 +582,14 @@ it("requires typing DELETE before permanently deleting the SDR workspace and tra
 
   const trigger = await screen.findByRole("button", { name: "Delete Account" });
   expect(trigger).toBeEnabled();
+  expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+    "href",
+    "http://127.0.0.1:5173/privacy",
+  );
+  expect(screen.getByRole("link", { name: "Acceptable Use Policy" })).toHaveAttribute(
+    "href",
+    "http://127.0.0.1:5173/acceptable-use",
+  );
   fireEvent.click(trigger);
 
   const confirmBtn = screen.getByRole("button", { name: "Delete Workspace" });

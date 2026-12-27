@@ -279,20 +279,14 @@ Verify that neither private page sends page views, navigation clicks or private 
 
 ### Legal publication
 
-The [waitlist policies](../README.md#legal-copy) are compiled into `/privacy`, `/terms` and
-`/cookies`. Rebuild marketing after a copy change. Confirm the operator’s legal identity,
-contact address, applicable jurisdictions, effective dates, providers and retention practices
-before publication. Waitlist receipts are outbound only. Verify that the website and policies
-direct removal requests to the unsubscribe link or a separate monitored contact rather than
-asking visitors to reply. With intake enabled, the form sends addresses only to the
-same-origin waitlist endpoint.
-
-The launch files are independent drafts outside the website bundle. Before public account signup,
-check the actual Clerk registration fields, identity providers, cookies and session lifetimes.
-Confirm the privacy, support and abuse reporting channels, key handling, data locations,
-international transfers, retention and deletion schedules. Replace the waitlist imports with
-the reviewed launch documents, add `/acceptable-use` and link the appropriate policies from
-Accounts. Verify the [analytics activation checks](../architecture/data-platform.md#activation-and-future-expansion)
+The [launch policies](../README.md#legal-copy) are compiled into `/privacy`, `/terms`, `/cookies`,
+and `/acceptable-use`, and linked from Dashboard Settings (`VITE_MARKETING_URL`). Rebuild marketing
+after any copy change. Before opening public signup, confirm the operator's legal identity,
+contact addresses (`support@sdr.staleco.com` and `hello@sdr.staleco.com`), applicable
+jurisdictions, effective dates, Clerk registration fields and session lifetimes, providers,
+retention, and deletion schedules. Waitlist receipts are outbound only and direct removal requests
+to the unsubscribe link or `support@sdr.staleco.com`. Verify the
+[analytics activation checks](../architecture/data-platform.md#activation-and-future-expansion)
 separately. Publishing a document does not activate analytics.
 
 ## `apps/email` (`sdr-email`)

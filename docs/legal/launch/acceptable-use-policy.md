@@ -42,9 +42,11 @@ or applicable law.
 
 ## Reporting and enforcement
 
-Report suspected abuse or security issues to Stale Co. Describe the affected feature, time and
-observed behavior. Omit credentials, private prompts and other people’s information.
+Report suspected abuse or security issues to support@sdr.staleco.com. Describe the affected
+feature, time and observed behavior. Omit credentials, private prompts and other people’s
+information. For general enquiries, contact hello@sdr.staleco.com.
 
 We may limit requests, revoke keys or suspend access to prevent harm or investigate a violation.
-If you believe a restriction is mistaken, request a review with the relevant context and any
-corrective steps you have taken. We consider the severity, impact and recurrence of the conduct.
+If you believe a restriction is mistaken, email support@sdr.staleco.com with the relevant context
+and any corrective steps you have taken. We consider the severity, impact and recurrence of the
+conduct.

@@ -76,6 +76,7 @@ export function LegalDocument({ source, children }: { source: string; children?:
         <Link to="/privacy">Privacy</Link>
         <Link to="/terms">Terms</Link>
         <Link to="/cookies">Cookies</Link>
+        <Link to="/acceptable-use">Acceptable Use</Link>
       </nav>
       <div className={styles.layout}>
         <Contents sections={sections} />

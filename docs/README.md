@@ -15,18 +15,19 @@ worked example of justifying a design choice using data structures and algorithm
 
 ## Legal copy
 
-| Policy | Waitlist website | Launch review |
+| Policy | Launch website (published) | Waitlist archive |
 | --- | --- | --- |
-| Privacy | [Privacy Policy](legal/waitlist/privacy-policy.md) | [Privacy Policy](legal/launch/privacy-policy.md) |
-| Terms | [Terms of Service](legal/waitlist/terms-of-service.md) | [Terms of Service](legal/launch/terms-of-service.md) |
-| Cookies | [Cookie Policy](legal/waitlist/cookie-policy.md) | [Cookie Policy](legal/launch/cookie-policy.md) |
-| Acceptable use | Covered by the waitlist terms | [Acceptable Use Policy](legal/launch/acceptable-use-policy.md) |
+| Privacy | [Privacy Policy](legal/launch/privacy-policy.md) (`/privacy`) | [Privacy Policy](legal/waitlist/privacy-policy.md) |
+| Terms | [Terms of Service](legal/launch/terms-of-service.md) (`/terms`) | [Terms of Service](legal/waitlist/terms-of-service.md) |
+| Cookies | [Cookie Policy](legal/launch/cookie-policy.md) (`/cookies`) | [Cookie Policy](legal/waitlist/cookie-policy.md) |
+| Acceptable use | [Acceptable Use Policy](legal/launch/acceptable-use-policy.md) (`/acceptable-use`) | Covered by the waitlist terms |
 
-The marketing routes import only the waitlist files at build time. Edit the Markdown directly:
-use one `#` title, one summary paragraph, then unique `##` headings and plain paragraphs
-separated by blank lines. The [reader](../apps/marketing/src/components/LegalDocument.tsx)
-renders text, not HTML or inline Markdown. See the [publication checks](setup/deployment.md#legal-publication)
-before switching documents.
+The marketing routes import the launch files at build time and Dashboard Settings links to all
+four published URLs. Edit the Markdown directly: use one `#` title, one summary paragraph, then
+unique `##` headings and plain paragraphs separated by blank lines. The
+[reader](../apps/marketing/src/components/LegalDocument.tsx) renders text, not HTML or inline
+Markdown. See the [publication checks](setup/deployment.md#legal-publication) before opening public
+signup.
 
 ## Systems (`docs/systems/`)
 

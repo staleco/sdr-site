@@ -5,6 +5,7 @@ import {
   dashboardSignInUrl,
   documentationUrl,
   isAuthEnabled,
+  legalUrls,
   manageUrl,
   resolveAccountsUrl,
   waitlistUrl,
@@ -31,6 +32,7 @@ it("rejects missing, local and insecure destinations in deployed Dashboard build
     expect(manageUrl("profile", "dark")).toBeUndefined();
     expect(documentationUrl()).toBeUndefined();
     expect(waitlistUrl()).toBeUndefined();
+    expect(legalUrls()).toBeUndefined();
     expect(() => buildAccountsSignInUrl()).toThrow("Dashboard sign-in is not configured");
   }
 });
@@ -46,6 +48,12 @@ it("builds Dashboard sign-in, settings management and documentation links cleanl
     "https://docs.staleco.com/guide",
   );
   expect(waitlistUrl()).toBe("https://sdr.staleco.com/#waitlist");
+  expect(legalUrls()).toEqual({
+    privacy: "https://sdr.staleco.com/privacy",
+    terms: "https://sdr.staleco.com/terms",
+    cookies: "https://sdr.staleco.com/cookies",
+    acceptableUse: "https://sdr.staleco.com/acceptable-use",
+  });
   expect(buildAccountsSignInUrl()).toBe("https://auth.staleco.com/sign-in");
 
   for (const [pathname, expectedDestination] of [

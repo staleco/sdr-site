@@ -102,6 +102,10 @@ describe("MarketingHomePage", () => {
     expect(screen.getByRole("link", { name: "PRIVACY" })).toHaveAttribute("href", "/privacy");
     expect(screen.getByRole("link", { name: "TERMS" })).toHaveAttribute("href", "/terms");
     expect(screen.getByRole("link", { name: "COOKIES" })).toHaveAttribute("href", "/cookies");
+    expect(screen.getByRole("link", { name: "ACCEPTABLE USE" })).toHaveAttribute(
+      "href",
+      "/acceptable-use",
+    );
   });
 
   it("renders accounts sign-in links when VITE_AUTH_ENABLED is enabled", async () => {

@@ -12,7 +12,7 @@ import {
 import { useLayoutEffect, useRef, useState } from "react";
 import { useDashboardAnalytics } from "../components/DashboardAnalytics";
 import { PageHeader } from "../components/PageHeader";
-import { type AccountView, manageUrl } from "../lib/accounts-url";
+import { type AccountView, legalUrls, manageUrl } from "../lib/accounts-url";
 import type { AnalyticsConsent } from "../lib/analytics/consent";
 import { Security } from "./Security";
 import styles from "./Settings.module.css";
@@ -209,6 +209,33 @@ function ConfirmDelete({
   );
 }
 
+function LegalSection() {
+  const links = legalUrls();
+  if (!links) return null;
+  return (
+    <section>
+      <header>
+        <h2>Legal</h2>
+        <span>Policies</span>
+      </header>
+      <nav aria-label="Legal policies" className={styles.legalLinks}>
+        <a href={links.privacy} rel="noopener noreferrer">
+          Privacy Policy
+        </a>
+        <a href={links.terms} rel="noopener noreferrer">
+          Terms of Service
+        </a>
+        <a href={links.cookies} rel="noopener noreferrer">
+          Cookie Policy
+        </a>
+        <a href={links.acceptableUse} rel="noopener noreferrer">
+          Acceptable Use Policy
+        </a>
+      </nav>
+    </section>
+  );
+}
+
 function Preferences({
   workspace,
   onDeleteAccount,
@@ -253,6 +280,7 @@ function Preferences({
           <p>Workspace status and limits are unavailable.</p>
         )}
       </section>
+      <LegalSection />
       <section className={styles.danger}>
         <h2>Danger Zone</h2>
         <p>

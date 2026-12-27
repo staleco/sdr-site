@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import policy from "../../../../docs/legal/waitlist/cookie-policy.md?raw";
+import policy from "../../../../docs/legal/launch/cookie-policy.md?raw";
 import { LegalDocument } from "../components/LegalDocument";
 import { CookiePreferences } from "../components/MarketingAnalytics";
 

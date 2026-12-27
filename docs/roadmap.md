@@ -124,10 +124,10 @@ sign-in and identity management while SDR retains product authorization. The unr
 - Implemented opt-in Dashboard analytics and experiment exposure contracts offline
   (`sdr.dashboard.analytics.consent.v1`, `Settings` consent controls behind
   `VITE_DASHBOARD_ANALYTICS="true"`, `QuickConnect` reach/selection events, and
-  `POST /api/analytics` BFF relay with opaque HMAC-SHA256 subject IDs). Completing the
-  [launch policy review](setup/deployment.md#legal-publication), publishing the four
-  launch documents, finalizing backend activity metrics, and verifying live PostHog
-  activation remain open.
+  `POST /api/analytics` BFF relay with opaque HMAC-SHA256 subject IDs). Published the four
+  launch legal policies (`/privacy`, `/terms`, `/cookies`, `/acceptable-use`) across Marketing
+  and Dashboard Settings; completing final operator legal review, finalizing backend activity
+  metrics, and verifying live PostHog activation remain open.
 
 ## Phase 5 — Production Hardening (In Progress)
 

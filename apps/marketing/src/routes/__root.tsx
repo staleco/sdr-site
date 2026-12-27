@@ -19,6 +19,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/privacy": "Privacy Policy — SDR",
   "/terms": "Terms of Service — SDR",
   "/cookies": "Cookie Policy — SDR",
+  "/acceptable-use": "Acceptable Use Policy — SDR",
   "/verify": "Verify your email — SDR waitlist",
   "/unsubscribe": "Unsubscribe — SDR waitlist",
 };

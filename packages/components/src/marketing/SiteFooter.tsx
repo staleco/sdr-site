@@ -166,6 +166,9 @@ export function SiteFooter({
               <Link to="/cookies" className={styles.navLink}>
                 COOKIES
               </Link>
+              <Link to="/acceptable-use" className={styles.navLink}>
+                ACCEPTABLE USE
+              </Link>
               {signInHref && (
                 <a href={signInHref} className={styles.navLink}>
                   SIGN IN

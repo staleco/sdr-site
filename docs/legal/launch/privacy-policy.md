@@ -1,7 +1,7 @@
 # Privacy Policy
 
-How Stale Co. collects, uses and protects information when you visit SDR, manage your account or
-connect a developer tool.
+How Stale Co. collects, uses and protects information when you visit SDR, join the waitlist, manage
+your account or connect a developer tool.
 
 ## Website visits
 
@@ -14,16 +14,32 @@ Google Fonts. These providers receive network and browser information when they 
 
 ## Waitlist and access invitations
 
-When you join the waitlist, we store your email address to manage invitations and send updates
-about access. You can leave the list by replying to a waitlist email and asking to be removed.
-Signing up for updates does not create an account or authorize optional analytics.
+We use Cloudflare Turnstile to protect waitlist signup from automated submissions. When you try to
+join, Cloudflare processes your IP address and browser or device details to assess the request. We
+check the result with Cloudflare without including your email address. This security check operates
+independently of optional analytics.
+
+When you submit your email address, we store it to send a verification email along with request and
+resend times, delivery status, link expiry and a protected hash of the private link token. You join
+only after following the link and choosing Confirm my email. Verification links expire 24 hours
+after issuance, and you can request a new link after 60 seconds, up to five resends in 24 hours.
+
+An authorized Stale Co. administrator can also send a verification email or an invitation to join
+the waitlist. After confirmation, we keep your email address, registration time, invitation status,
+welcome receipt delivery records and unsubscribe link hashes to manage access updates. Joining the
+waitlist does not create an SDR account or authorize optional analytics.
+
+Waitlist emails are outbound only. You can leave the waitlist at any time by following the
+unsubscribe link in your welcome email and confirming your choice, or by contacting
+support@sdr.staleco.com.
 
 ## Account registration and sign-in
 
-We use Clerk to register users, verify identities, manage sessions and help recover access. The
-information requested depends on the sign-up method you choose. It can include your email address,
-name, username, phone number and profile image. Clerk handles authentication information such as
-passwords, verification codes and additional verification factors where your sign-in method uses them.
+We use Clerk via Stale Co. Auth to register users, verify identities, manage sessions and help
+recover access. The information requested depends on the sign-up method you choose. It can include
+your email address, name, username, phone number and profile image. Clerk handles authentication
+information such as passwords, verification codes and additional verification factors where your
+sign-in method uses them.
 
 If you sign in with another service, that provider shares the information you authorize, such as
 your provider account identifier, verified email address, display name and avatar. The provider’s
@@ -34,66 +50,82 @@ to identify your account, display your profile, authorize access and provide sup
 processes information about sign-in attempts, devices, browsers and IP addresses to secure accounts
 and detect abuse.
 
-## API keys and service usage
+## API keys, workspace records and service usage
 
-We store information about your API keys, including their names, identifying prefixes, permissions,
-status and lifecycle dates. We use these records to show you which keys have access and to let you
-manage or revoke them. The dashboard displays a new key’s secret once and does not save it in
-browser storage.
+We store information about your API keys, including their names, identifying prefixes, cryptographic
+hashes, permissions, status and lifecycle dates. We use these records to show you which keys have
+access and to let you manage or revoke them. The dashboard displays a new key’s secret once in
+memory and does not save it in browser storage or logs.
 
-We use request counts, outcomes and activity times to show usage, enforce quotas, apply rate limits
-and investigate misuse. Service usage is measured independently of website analytics. We do not use
-the contents of your queries, prompts or private payloads for growth reporting.
+If you use hosted System Design Record workspace features, we store the SDR records and revisions
+you save to your account so you can list, search, retrieve and update them across sessions.
+
+We use request counts, outcomes and activity times to show usage, enforce monthly and per-minute
+quotas, apply rate limits and investigate misuse. Service usage is measured independently of
+optional analytics. We do not use the contents of your queries, prompts, stored records or private
+payloads for growth reporting.
 
 ## Optional analytics
 
-With your consent, we use PostHog to understand which public pages people visit and whether they
-follow links to documentation. We send the event type, page category, event time, format version
-and a random identifier for the visit. We do not connect that visit to your SDR account.
+With your consent, we use PostHog to understand which public pages people visit, whether they
+follow links to documentation and whether waitlist signups complete. We send the event type, page
+category, event time, format version and a random identifier for the visit. We do not connect that
+visit to your SDR account.
 
-We ask separately for permission to measure dashboard interactions, such as viewing setup options or
-choosing a connection method. We use an analytics-specific identifier instead of your account ID.
-For interface experiments we can record which version you saw. Declining analytics does not affect
-your access, permissions or quotas.
+We ask separately in Dashboard Settings for permission to measure dashboard setup interactions,
+such as viewing Quick Connect options or choosing a connection method. We use an analytics-specific
+identifier instead of your account ID. For interface experiments we can record which version you
+saw. Declining analytics does not affect your access, permissions or quotas.
 
-We exclude sign-up, sign-in, waitlist submissions and secret handling from PostHog. We do not send
-email addresses, profile details, API keys or their labels, authentication tokens, form contents,
-prompts, source code, query text or full URLs as analytics events. We do not record sessions.
+We exclude sign-up, sign-in, waitlist verification and unsubscribe pages, and secret handling from
+PostHog. We do not send email addresses, profile details, API keys or their labels, authentication
+tokens, form contents, prompts, source code, query text or full URLs as analytics events. We do not
+record sessions or use advertising cookies.
 
 ## Why we use and share information
 
-We process account and service information to provide the service you request. We rely on consent
-for optional analytics and waitlist updates. We also process information to meet legal obligations
-and for our legitimate interests in securing the service and preventing fraud, where those
-interests are not outweighed by your rights.
+We process account, key, workspace and service information to provide the service you request. We
+rely on consent for optional analytics and waitlist updates. We also process information to meet
+legal obligations and for our legitimate interests in securing the service and preventing fraud,
+where those interests are not outweighed by your rights.
 
 We share information with the providers described here and with providers that deliver service
 emails and support. We limit access to what each task requires. We may disclose information when
 required by law or necessary to protect our users, rights or systems. We do not sell personal
 information. We apply legally required safeguards to international transfers.
 
-## Retention
+## Retention and deletion
 
-We keep waitlist entries until you leave, register or the list closes. We may keep a limited record
-of an opt-out to respect your choice. We keep profile and key records while needed to manage your
-account and access. After account closure or key revocation, we retain only the records necessary
-to resolve disputes, investigate security incidents or meet legal obligations.
+We delete unconfirmed waitlist requests, verification hashes, resend records and queued messages
+seven days after your last accepted request or resend. We keep confirmed waitlist entries until
+you unsubscribe, register or the list closes, and retain administrator action logs without email
+addresses for 30 days.
 
-We limit usage and diagnostic records to the periods needed for reporting, troubleshooting and
+We keep account status, API key metadata and hosted workspace records while needed to operate your
+SDR workspace. Deleting your SDR workspace from Dashboard Settings immediately revokes all active
+API keys, invalidates cached key metadata, removes your stored workspace records, keys, quotas and
+daily usage history, and retains a non-recyclable inactive status record to prevent account ID
+reuse and protect service integrity. Deleting your SDR workspace does not delete your shared
+Stale Co. Auth Clerk identity, which you manage separately.
+
+We limit technical and diagnostic records to the periods needed for reporting, troubleshooting and
 security. We delete or de-identify analytics events when they are no longer needed to measure the
 interaction or experiment. The lifetime of your browser preference is separate from the retention
 of events already received.
 
 ## Your rights and choices
 
-You can update your profile in SDR Accounts and revoke keys in the dashboard. Use Privacy &
-preferences to withdraw website analytics consent. Withdrawal stops new collection and does not
-erase earlier events or affect the lawfulness of earlier processing.
+You can update your profile and sessions in Stale Co. Account via Dashboard Settings, revoke keys
+or delete your SDR workspace in the dashboard, and manage website analytics consent by choosing
+Cookies in the website footer. Manage dashboard analytics consent in Dashboard Settings. Withdrawal
+stops new collection and does not erase earlier events or affect the lawfulness of earlier
+processing.
 
 Depending on your location, you may request access, correction, deletion or a portable copy of your
 information, object to processing, restrict its use or complain to a data protection authority.
-Contact Stale Co. with the account or waitlist address involved and describe your request. We may
-need to verify your identity. Do not send passwords, verification codes, API keys or private queries.
+Email support@sdr.staleco.com from the account or waitlist address involved and describe your
+request. We may need to verify your identity. Do not send passwords, verification codes, API keys
+or private queries. For general enquiries, contact hello@sdr.staleco.com.
 
 We may be unable to identify an individual public website visit once its random identifier is gone.
 We do not link browsing history to an account to reconstruct that information.

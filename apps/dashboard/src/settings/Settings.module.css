@@ -177,6 +177,21 @@
 .dialog::backdrop {
   background: var(--sdr-overlay-scrim-dense);
 }
+.legalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sdr-space-2) var(--sdr-space-4);
+  margin-top: var(--sdr-space-2);
+}
+.legalLinks a {
+  color: var(--sdr-ink-secondary);
+  font: var(--sdr-type-body-small-12);
+  text-decoration: none;
+}
+.legalLinks a:hover {
+  color: var(--sdr-ink-primary);
+  text-decoration: underline;
+}
 @media (min-width: 100rem) {
   .columns {
     grid-template-columns: minmax(0, 59.2fr) minmax(0, 40.8fr);

@@ -113,6 +113,17 @@ export function waitlistUrl() {
   return url && new URL("/#waitlist", url).href;
 }
 
+export function legalUrls() {
+  const url = resolveMarketingUrl();
+  if (!url) return;
+  return {
+    privacy: new URL("/privacy", url).href,
+    terms: new URL("/terms", url).href,
+    cookies: new URL("/cookies", url).href,
+    acceptableUse: new URL("/acceptable-use", url).href,
+  };
+}
+
 export function buildAccountsSignInUrl(
   destination?: DashboardDestination,
   rawBase?: string,
