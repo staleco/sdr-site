@@ -19,8 +19,9 @@
   `Reference Index Grid` brand mark/favicon from `SDR - Design System` (`118:194`).
   The [shared component library](architecture/design-system.md) includes navigation, forms,
   controls, tables, charts and feedback for reuse as pages are implemented.
-- Built multi-page `apps/marketing` (`/`, `/capabilities`, `/access`) with shared Studio chrome,
-  Signal-A asymmetric hairline bands, and `VITE_ACCOUNTS_URL` links to `apps/accounts`.
+- Built multi-page `apps/marketing` (`/`, `/developers`, `/agents`, `/capabilities`, `/access`)
+  with shared Studio chrome, Signal-A asymmetric hairline bands, and `VITE_ACCOUNTS_URL` links to
+  `apps/accounts`.
 - Added `/privacy`, `/terms` and `/cookies` from the [waitlist documents](README.md#legal-copy).
 - Implemented [opt-in waitlist analytics](decisions/0009-waitlist-analytics.md), including
   preference controls, selected public interactions and PostHog delivery. Activation is off by

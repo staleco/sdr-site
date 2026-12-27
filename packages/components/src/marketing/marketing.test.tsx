@@ -17,6 +17,8 @@ describe("standalone marketing components", () => {
         <ShowcaseSection />
       </>,
     );
+    expect(screen.getByRole("link", { name: "DEVELOPERS" })).toHaveAttribute("href", "/developers");
+    expect(screen.getByRole("link", { name: "AGENTS" })).toHaveAttribute("href", "/agents");
     expect(screen.getByRole("link", { name: "SIGN IN" })).toHaveAttribute(
       "href",
       "https://accounts.example.com/sign-in",

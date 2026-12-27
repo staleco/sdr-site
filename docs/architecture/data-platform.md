@@ -98,7 +98,8 @@ provider, even with consent. Never track email opens, delivery, unsubscribe link
 digests or removals. Signup acknowledgements and repeated confirmations never count as completions.
 
 - The [validator](../../apps/marketing/src/lib/analytics/events.ts) checks the exact action
-  shape and matches `page` to `/` (`home`), `/capabilities` or `/access` for public actions.
+  shape and matches `page` to `/` (`home`), `/developers`, `/agents`, `/capabilities` or `/access`
+  for public actions.
   `/verify` (`verify`) allows only the completion event, without a prompt, page view, navigation
   tracking or discovery properties. A new browser visit has no link to the signup visit.
   The local navigation

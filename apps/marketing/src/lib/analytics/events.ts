@@ -1,6 +1,6 @@
 import type { SignupResult } from "../waitlist";
 
-export type MarketingPage = "home" | "capabilities" | "access" | "verify";
+export type MarketingPage = "home" | "developers" | "agents" | "capabilities" | "access" | "verify";
 
 export type Interaction =
   | { name: "marketing_page_viewed" | "marketing_docs_clicked" }
@@ -30,6 +30,10 @@ export function marketingPage(pathname: string): MarketingPage | undefined {
   switch (pathname) {
     case "/":
       return "home";
+    case "/developers":
+      return "developers";
+    case "/agents":
+      return "agents";
     case "/capabilities":
       return "capabilities";
     case "/access":

@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AcceptableUseRouteImport } from './routes/acceptable-use'
 import { Route as AccessRouteImport } from './routes/access'
+import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as CapabilitiesRouteImport } from './routes/capabilities'
 import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as DevelopersRouteImport } from './routes/developers'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
@@ -34,6 +36,11 @@ const AccessRoute = AccessRouteImport.update({
   path: '/access',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgentsRoute = AgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CapabilitiesRoute = CapabilitiesRouteImport.update({
   id: '/capabilities',
   path: '/capabilities',
@@ -42,6 +49,11 @@ const CapabilitiesRoute = CapabilitiesRouteImport.update({
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevelopersRoute = DevelopersRouteImport.update({
+  id: '/developers',
+  path: '/developers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -69,8 +81,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/acceptable-use': typeof AcceptableUseRoute
   '/access': typeof AccessRoute
+  '/agents': typeof AgentsRoute
   '/capabilities': typeof CapabilitiesRoute
   '/cookies': typeof CookiesRoute
+  '/developers': typeof DevelopersRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -80,8 +94,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/acceptable-use': typeof AcceptableUseRoute
   '/access': typeof AccessRoute
+  '/agents': typeof AgentsRoute
   '/capabilities': typeof CapabilitiesRoute
   '/cookies': typeof CookiesRoute
+  '/developers': typeof DevelopersRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -92,8 +108,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/acceptable-use': typeof AcceptableUseRoute
   '/access': typeof AccessRoute
+  '/agents': typeof AgentsRoute
   '/capabilities': typeof CapabilitiesRoute
   '/cookies': typeof CookiesRoute
+  '/developers': typeof DevelopersRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -105,8 +123,10 @@ export interface FileRouteTypes {
     | '/'
     | '/acceptable-use'
     | '/access'
+    | '/agents'
     | '/capabilities'
     | '/cookies'
+    | '/developers'
     | '/privacy'
     | '/terms'
     | '/unsubscribe'
@@ -116,8 +136,10 @@ export interface FileRouteTypes {
     | '/'
     | '/acceptable-use'
     | '/access'
+    | '/agents'
     | '/capabilities'
     | '/cookies'
+    | '/developers'
     | '/privacy'
     | '/terms'
     | '/unsubscribe'
@@ -127,8 +149,10 @@ export interface FileRouteTypes {
     | '/'
     | '/acceptable-use'
     | '/access'
+    | '/agents'
     | '/capabilities'
     | '/cookies'
+    | '/developers'
     | '/privacy'
     | '/terms'
     | '/unsubscribe'
@@ -139,8 +163,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AcceptableUseRoute: typeof AcceptableUseRoute
   AccessRoute: typeof AccessRoute
+  AgentsRoute: typeof AgentsRoute
   CapabilitiesRoute: typeof CapabilitiesRoute
   CookiesRoute: typeof CookiesRoute
+  DevelopersRoute: typeof DevelopersRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
@@ -170,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agents': {
+      id: '/agents'
+      path: '/agents'
+      fullPath: '/agents'
+      preLoaderRoute: typeof AgentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/capabilities': {
       id: '/capabilities'
       path: '/capabilities'
@@ -182,6 +215,13 @@ declare module '@tanstack/react-router' {
       path: '/cookies'
       fullPath: '/cookies'
       preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/developers': {
+      id: '/developers'
+      path: '/developers'
+      fullPath: '/developers'
+      preLoaderRoute: typeof DevelopersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -219,8 +259,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AcceptableUseRoute: AcceptableUseRoute,
   AccessRoute: AccessRoute,
+  AgentsRoute: AgentsRoute,
   CapabilitiesRoute: CapabilitiesRoute,
   CookiesRoute: CookiesRoute,
+  DevelopersRoute: DevelopersRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   UnsubscribeRoute: UnsubscribeRoute,

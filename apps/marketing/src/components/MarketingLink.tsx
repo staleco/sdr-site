@@ -8,6 +8,10 @@ export function MarketingLink(props: MarketingLinkProps) {
     props.onClick?.();
     if (props.to === "/capabilities") {
       track?.({ name: "marketing_navigation_clicked", target: "capabilities" });
+    } else if (props.to === "/developers") {
+      track?.({ name: "marketing_navigation_clicked", target: "developers" });
+    } else if (props.to === "/agents") {
+      track?.({ name: "marketing_navigation_clicked", target: "agents" });
     } else if (props.to === "/") {
       const target = props.hash ?? "home";
       if (target === "waitlist") {

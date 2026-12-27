@@ -148,10 +148,10 @@ export function SiteFooter({
               <Link to="/" className={styles.navLink}>
                 HOME
               </Link>
-              <Link to="/" hash="developers" className={styles.navLink}>
+              <Link to="/developers" className={styles.navLink}>
                 DEVELOPERS
               </Link>
-              <Link to="/" hash="agents" className={styles.navLink}>
+              <Link to="/agents" className={styles.navLink}>
                 AGENTS
               </Link>
             </div>

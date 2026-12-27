@@ -18,6 +18,16 @@ function renderMarketingShell(path = "/") {
     path: "/",
     component: MarketingHomePage,
   });
+  const developersRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/developers",
+    component: () => <h1>Developers</h1>,
+  });
+  const agentsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/agents",
+    component: () => <h1>AI Agents</h1>,
+  });
   const capabilitiesRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/capabilities",
@@ -30,7 +40,13 @@ function renderMarketingShell(path = "/") {
   });
 
   const router = createRouter({
-    routeTree: rootRoute.addChildren([indexRoute, capabilitiesRoute, accessRoute]),
+    routeTree: rootRoute.addChildren([
+      indexRoute,
+      developersRoute,
+      agentsRoute,
+      capabilitiesRoute,
+      accessRoute,
+    ]),
     history: createMemoryHistory({ initialEntries: [path] }),
   });
 
@@ -134,7 +150,7 @@ describe("MarketingHomePage", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: /for developers and ai agents/i }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "DEVS" })).toHaveAttribute("href", "/#developers");
+    expect(screen.getByRole("link", { name: "DEVS" })).toHaveAttribute("href", "/developers");
     expect(screen.getByText(/two audiences.*one record format/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /explore sdr capabilities/i })).toHaveAttribute(
       "href",
@@ -160,14 +176,14 @@ describe("MarketingHomePage", () => {
   });
 
   it("marks only the current section when the entry URL includes campaign parameters", async () => {
-    renderMarketingShell("/?ref=example#agents");
+    renderMarketingShell("/agents?ref=example");
     const primary = within(await screen.findByRole("navigation", { name: "Primary" }));
     expect(primary.getByRole("link", { current: "page" })).toHaveAccessibleName("AGENTS");
     expect(
       within(screen.getByRole("navigation", { name: "Footer" })).getByRole("link", {
         name: "AGENTS",
       }),
-    ).toHaveAttribute("href", "/#agents");
+    ).toHaveAttribute("href", "/agents");
   });
 
   it("returns focus on modal cancellation and closes the drawer when navigating", async () => {
@@ -201,9 +217,7 @@ describe("MarketingHomePage", () => {
     fireEvent.click(agents);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await waitFor(() =>
-      expect(scrollIntoView.mock.contexts).toContain(document.getElementById("agents")),
-    );
+    expect(await screen.findByRole("heading", { level: 1, name: "AI Agents" })).toBeInTheDocument();
   });
 
   it("distinguishes invalid input from an unavailable signup without claiming success", async () => {

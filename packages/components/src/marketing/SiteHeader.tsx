@@ -14,8 +14,8 @@ export interface SiteHeaderProps extends NavigationProps {
 
 const sections = [
   { label: "HOME", to: "/" },
-  { label: "DEVELOPERS", to: "/", hash: "developers" },
-  { label: "AGENTS", to: "/", hash: "agents" },
+  { label: "DEVELOPERS", to: "/developers" },
+  { label: "AGENTS", to: "/agents" },
   { label: "DOCS ↗", to: "/capabilities" },
 ] as const;
 

@@ -14,6 +14,8 @@ import styles from "./__root.module.css";
 
 const ROUTE_TITLES: Record<string, string> = {
   "": "SDR — System Design Record",
+  "/developers": "Developers — SDR",
+  "/agents": "AI Agents — SDR",
   "/capabilities": "Capabilities — SDR",
   "/access": "Access & Security — SDR",
   "/privacy": "Privacy Policy — SDR",

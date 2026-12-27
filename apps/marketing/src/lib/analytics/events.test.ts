@@ -6,6 +6,8 @@ const view = { name: "marketing_page_viewed", page: "home" };
 describe("marketing action boundary", () => {
   it.each([
     ["/", "home"],
+    ["/developers", "developers"],
+    ["/agents", "agents"],
     ["/capabilities", "capabilities"],
     ["/access", "access"],
   ])("accepts only the page matching %s", (pathname, page) => {
