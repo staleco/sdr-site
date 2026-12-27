@@ -66,14 +66,16 @@ afterEach(() => {
 });
 
 describe("/auth/device device approval flow", () => {
-  it("preserves ?code=XXXX-XXXX across sign-in redirect via sessionStorage handoff", async () => {
+  it("forwards destination=device with normalized code on sign-in redirect and retains fallback handoff", async () => {
     await expect(
       requireSession(
         { queryClient: new QueryClient(), session: null },
         { pathname: "/auth/device", searchStr: "?code=abcd-efgh" },
       ),
     ).rejects.toMatchObject({
-      options: { href: "https://auth.staleco.com/sign-in?product=sdr&destination=dashboard" },
+      options: {
+        href: "https://auth.staleco.com/sign-in?product=sdr&destination=device&code=ABCD-EFGH",
+      },
     });
 
     fetchMock.mockResolvedValueOnce(activeMe());

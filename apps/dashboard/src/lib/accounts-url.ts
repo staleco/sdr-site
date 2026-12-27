@@ -1,3 +1,5 @@
+import { normalizeDeviceUserCode } from "@staleco/sdr-api-client/dashboard";
+
 function publicUrl(rawValue?: string) {
   const candidate = rawValue?.trim();
   if (!candidate) return;
@@ -54,7 +56,7 @@ type AuthManageView =
   | "mfa"
   | "sessions";
 
-export type DashboardDestination = "dashboard" | "settings" | "keys" | "usage";
+export type DashboardDestination = "dashboard" | "settings" | "keys" | "usage" | "device";
 
 function toAuthManageView(view: AccountView): AuthManageView {
   return view === "github" || view === "google" ? "providers" : view;
@@ -70,6 +72,8 @@ export function dashboardDestination(pathname: string): DashboardDestination {
       return "keys";
     case "/usage":
       return "usage";
+    case "/auth/device":
+      return "device";
     default:
       return "dashboard";
   }
@@ -87,8 +91,13 @@ export function manageUrl(view: AccountView, theme: "dark" | "light" | "system")
   return `${base}/manage?${params}`;
 }
 
-export function dashboardSignInUrl(pathname: string) {
-  return buildAccountsSignInUrl(dashboardDestination(pathname));
+export function dashboardSignInUrl(pathname: string, searchStr?: string) {
+  const destination = dashboardDestination(pathname);
+  const rawCode =
+    destination === "device" && searchStr
+      ? (new URLSearchParams(searchStr).get("code") ?? undefined)
+      : undefined;
+  return buildAccountsSignInUrl(destination, undefined, rawCode);
 }
 
 export function isAuthEnabled(flag: string | undefined = import.meta.env.VITE_AUTH_ENABLED) {
@@ -127,6 +136,7 @@ export function legalUrls() {
 export function buildAccountsSignInUrl(
   destination?: DashboardDestination,
   rawBase?: string,
+  deviceCode?: string,
 ): string {
   const base = resolveAccountsUrl(rawBase);
   if (!base) throw new Error("Dashboard sign-in is not configured");
@@ -134,6 +144,10 @@ export function buildAccountsSignInUrl(
   if (destination) {
     signInUrl.searchParams.set("product", "sdr");
     signInUrl.searchParams.set("destination", destination);
+    if (destination === "device" && deviceCode) {
+      const normalized = normalizeDeviceUserCode(deviceCode);
+      if (normalized) signInUrl.searchParams.set("code", normalized);
+    }
   }
   return signInUrl.toString();
 }

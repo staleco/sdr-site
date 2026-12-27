@@ -63,6 +63,8 @@ it("builds Dashboard sign-in, settings management and documentation links cleanl
     ["/keys", "keys"],
     ["/keys/new", "keys"],
     ["/usage", "usage"],
+    ["/auth/device", "device"],
+    ["/auth/device/", "device"],
     ["/unknown", "dashboard"],
     ["//external.example.com", "dashboard"],
   ] as const) {
@@ -71,7 +73,21 @@ it("builds Dashboard sign-in, settings management and documentation links cleanl
     expect(url.searchParams.get("product")).toBe("sdr");
     expect(url.searchParams.get("destination")).toBe(expectedDestination);
     expect(url.searchParams.has("redirect_url")).toBe(false);
+    expect(url.searchParams.has("code")).toBe(false);
   }
+
+  expect(dashboardSignInUrl("/auth/device", "?code=abcd-efgh")).toBe(
+    "https://auth.staleco.com/sign-in?product=sdr&destination=device&code=ABCD-EFGH",
+  );
+  expect(dashboardSignInUrl("/auth/device", "?code=a1b2c3d4")).toBe(
+    "https://auth.staleco.com/sign-in?product=sdr&destination=device&code=A1B2-C3D4",
+  );
+  expect(dashboardSignInUrl("/auth/device", "?code=https://evil.example")).toBe(
+    "https://auth.staleco.com/sign-in?product=sdr&destination=device",
+  );
+  expect(dashboardSignInUrl("/keys", "?code=ABCD-EFGH")).toBe(
+    "https://auth.staleco.com/sign-in?product=sdr&destination=keys",
+  );
 
   for (const [view, expectedView] of [
     ["profile", "profile"],

@@ -43,7 +43,7 @@ export async function requireSession(
 ) {
   if (!session) {
     savePendingDeviceAuth(location.pathname, location.searchStr);
-    throw redirect({ href: dashboardSignInUrl(location.pathname) });
+    throw redirect({ href: dashboardSignInUrl(location.pathname, location.searchStr) });
   }
   try {
     await queryClient.fetchQuery(sessionQuery(session));
