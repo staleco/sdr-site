@@ -237,18 +237,19 @@ or unconfigured, add, invite and resend return `503`. Search and removal stay av
 | `429` | `limited`: ten successful changes per admin per rolling minute. Wait 60 seconds between requests to the same address; five resends per rolling day including public resends. |
 | `502`, `503` | `invalid_response`, `unavailable`: check the private service. Refresh before retrying because a timed-out write may commit. |
 
-### Account status controls (`SDR_API` required)
+### Account enrollment & status controls (`SDR_API` required)
 
-The Admin BFF implements account search and status updates in
-[`accounts.ts`](../../apps/admin/src/worker/accounts.ts). Both routes inherit the
+The Admin BFF implements account enrollment, search, and status updates in
+[`accounts.ts`](../../apps/admin/src/worker/accounts.ts). All three routes inherit the
 `/api/admin/*` Clerk session and `ADMIN_USER_IDS` checks, require a matching `Origin`
 (`403`), uncompressed `application/json` (`415`), no query string (`400`), and `<= 1,024`
 bytes (`413`), return `Cache-Control: no-store`, and forward only the verified admin ID
 via `X-SDR-Admin-Id` to `SDR_API` (`SdrInternalApi` on `sdr-api`) with a 6,000 ms
-deadline. When `SDR_API` is unbound, both routes fail closed with `503 unavailable`.
+deadline. When `SDR_API` is unbound, all three routes fail closed with `503 unavailable`.
 
 | POST path | Example body | Effect |
 | --- | --- | --- |
+| `/api/admin/accounts/enroll` | `{"userId":"user_2x8kLm9pQrStUvWxYz4a","status":"active"}` | Enroll a new Clerk `user_...` account as `active` or `waitlisted` with its quota row (`201`), or return `409 conflict` if already enrolled. |
 | `/api/admin/accounts/search` | `{"status":"all","search":"","after":0}` | Read up to 20 account summaries with global status totals and cursor metadata (`nextAfter`, `hasMore`). |
 | `/api/admin/accounts/status` | `{"userId":"user_member_1","status":"suspended"}` | Transition an account to `waitlisted`, `active`, `inactive`, or `suspended` and return the updated summary. |
 

@@ -3,10 +3,13 @@ import {
   ADMIN_ACCOUNT_PAGE_SIZE,
   type AdminAccountPage,
   type AdminAccountSummary,
+  isAdminAccountEnroll,
   isAdminAccountPage,
   isAdminAccountSearch,
   isAdminAccountStatusChange,
   isAdminAccountSummary,
+  isEnrollAccountStatus,
+  isEnrollClerkUserId,
 } from "./admin-accounts";
 
 const summary: AdminAccountSummary = {
@@ -48,6 +51,34 @@ describe("admin accounts validators", () => {
     expect(isAdminAccountStatusChange({ userId: "user_1", status: "deleted" })).toBe(false);
     expect(
       isAdminAccountStatusChange({ userId: "user_1", status: "active", actor: "spoofed" }),
+    ).toBe(false);
+  });
+
+  it("validates Clerk user IDs and account enrollment requests", () => {
+    expect(isEnrollClerkUserId("user_2x8kLm9pQrStUvWxYz4a")).toBe(true);
+    expect(isEnrollClerkUserId("user_alpha-1")).toBe(true);
+    expect(isEnrollClerkUserId("not-a-clerk-id")).toBe(false);
+    expect(isEnrollClerkUserId("user_")).toBe(false);
+    expect(isEnrollClerkUserId("static")).toBe(false);
+    expect(isEnrollClerkUserId("user_has space")).toBe(false);
+
+    expect(isEnrollAccountStatus("active")).toBe(true);
+    expect(isEnrollAccountStatus("waitlisted")).toBe(true);
+    expect(isEnrollAccountStatus("inactive")).toBe(false);
+    expect(isEnrollAccountStatus("suspended")).toBe(false);
+
+    expect(isAdminAccountEnroll({ userId: "user_2x8kLm9pQrStUvWxYz4a", status: "active" })).toBe(
+      true,
+    );
+    expect(
+      isAdminAccountEnroll({ userId: "user_2x8kLm9pQrStUvWxYz4a", status: "waitlisted" }),
+    ).toBe(true);
+    expect(isAdminAccountEnroll({ userId: "not-a-clerk-id", status: "active" })).toBe(false);
+    expect(isAdminAccountEnroll({ userId: "user_2x8kLm9pQrStUvWxYz4a", status: "suspended" })).toBe(
+      false,
+    );
+    expect(
+      isAdminAccountEnroll({ userId: "user_2x8kLm9pQrStUvWxYz4a", status: "active", extra: true }),
     ).toBe(false);
   });
 

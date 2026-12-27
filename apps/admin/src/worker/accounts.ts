@@ -1,8 +1,10 @@
 import {
+  type AdminAccountEnroll,
   type AdminAccountPage,
   type AdminAccountSearch,
   type AdminAccountStatusChange,
   type AdminAccountSummary,
+  isAdminAccountEnroll,
   isAdminAccountPage,
   isAdminAccountSearch,
   isAdminAccountStatusChange,
@@ -54,6 +56,7 @@ async function forwardAdminPost<TInput, TOutput>(options: {
   actor: string;
   sdrApi?: ServiceFetcher;
   path: string;
+  successStatus?: 200 | 201;
   validateInput: (value: unknown) => value is TInput;
   validateOutput: (value: unknown, input: TInput) => value is TOutput;
 }): Promise<Response> {
@@ -93,7 +96,7 @@ async function forwardAdminPost<TInput, TOutput>(options: {
       if (!options.validateOutput(data, input)) {
         return jsonError(502, "invalid_response", "Invalid backend response");
       }
-      return Response.json({ data }, { status: 200, headers: NO_STORE });
+      return Response.json({ data }, { status: options.successStatus ?? 200, headers: NO_STORE });
     };
 
     return await Promise.race([run(), expired]);
@@ -112,6 +115,19 @@ export function handleSearchAccounts(request: Request, actor: string, sdrApi?: S
     path: "/internal/admin/accounts/search",
     validateInput: isAdminAccountSearch,
     validateOutput: (data): data is AdminAccountPage => isAdminAccountPage(data),
+  });
+}
+
+export function handleEnrollAccount(request: Request, actor: string, sdrApi?: ServiceFetcher) {
+  return forwardAdminPost<AdminAccountEnroll, AdminAccountSummary>({
+    request,
+    actor,
+    sdrApi,
+    path: "/internal/admin/accounts",
+    successStatus: 201,
+    validateInput: isAdminAccountEnroll,
+    validateOutput: (data, input): data is AdminAccountSummary =>
+      isAdminAccountSummary(data) && data.userId === input.userId && data.status === input.status,
   });
 }
 

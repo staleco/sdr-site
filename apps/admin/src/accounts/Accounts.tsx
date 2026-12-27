@@ -1,18 +1,20 @@
 import { ApiError } from "@staleco/sdr-api-client";
 import {
+  type AdminAccountEnroll,
   type AdminAccountSearch,
   type AdminAccountStatusChange,
   isAdminAccountSearch,
 } from "@staleco/sdr-api-client/accounts";
 import { Button, InlineAlert, MetricCard, Segments, TextField } from "@staleco/sdr-components";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { buildAdminSignInUrl } from "../lib/accounts-url";
 import { adminApiClient } from "../lib/api";
 import { adminBffKeys } from "../lib/query-keys";
 import layout from "../routes/index.module.css";
 import { AccountList, STATUS_LABELS } from "./AccountList";
 import styles from "./Accounts.module.css";
+import { EnrollAccountCard } from "./EnrollAccountCard";
 
 const initialFilter: AdminAccountSearch = { status: "all", search: "", after: 0 };
 
@@ -33,13 +35,39 @@ function statusChangeError(error: unknown) {
   return "Status change unconfirmed. Refresh the list before trying again.";
 }
 
+function enrollError(error: unknown, userId?: string) {
+  if (error instanceof ApiError) {
+    if (error.status === 400 || error.status === 415) {
+      return "Enter a valid Clerk user ID (for example, user_2x8kLm9pQrStUvWxYz4a).";
+    }
+    if (error.status === 409) {
+      const target = userId ? `Account ${userId}` : "That account";
+      return `${target} is already enrolled. Update its status in the directory below.`;
+    }
+    if (error.status === 429) return "Too many requests. Wait before trying again.";
+    if (error.status === 503) return "Accounts service unavailable. Retry once connected.";
+  }
+  return "Account enrollment unconfirmed. Refresh the list before trying again.";
+}
+
 function useAccountsDirectory() {
   const client = useQueryClient();
   const [filter, setFilter] = useState(initialFilter);
   const [history, setHistory] = useState<number[]>([]);
+  const [enrollInvalid, setEnrollInvalid] = useState(false);
 
-  const mutation = useMutation({
+  const statusMutation = useMutation({
     mutationFn: (change: AdminAccountStatusChange) => adminApiClient.updateAccountStatus(change),
+    retry: false,
+    onSettled: async (_data, error) => {
+      if (!isDenied(error)) {
+        await client.invalidateQueries({ queryKey: adminBffKeys.accounts() });
+      }
+    },
+  });
+
+  const enrollMutation = useMutation({
+    mutationFn: (input: AdminAccountEnroll) => adminApiClient.enrollAccount(input),
     retry: false,
     onSettled: async (_data, error) => {
       if (!isDenied(error)) {
@@ -51,19 +79,39 @@ function useAccountsDirectory() {
   const result = useQuery({
     queryKey: adminBffKeys.accountPage(filter),
     queryFn: ({ signal }) => adminApiClient.searchAccounts(filter, signal),
-    enabled: (query) => !isDenied(mutation.error) && !isDenied(query.state.error),
+    enabled: (query) =>
+      !isDenied(statusMutation.error) &&
+      !isDenied(enrollMutation.error) &&
+      !isDenied(query.state.error),
     gcTime: 0,
   });
 
+  const busy = statusMutation.isPending || enrollMutation.isPending;
+
+  function resetFeedback() {
+    setEnrollInvalid(false);
+    statusMutation.reset();
+    enrollMutation.reset();
+  }
+
   function navigate(next: AdminAccountSearch, nextHistory: number[] = []) {
-    mutation.reset();
+    resetFeedback();
     setHistory(nextHistory);
     setFilter(next);
   }
 
   function updateStatus(change: AdminAccountStatusChange) {
-    if (mutation.isPending) return;
-    mutation.mutate(change);
+    if (busy) return;
+    setEnrollInvalid(false);
+    enrollMutation.reset();
+    statusMutation.mutate(change);
+  }
+
+  function enrollAccount(input: AdminAccountEnroll, onSuccess: () => void) {
+    if (busy) return;
+    setEnrollInvalid(false);
+    statusMutation.reset();
+    enrollMutation.mutate(input, { onSuccess });
   }
 
   const data = result.isSuccess ? result.data : undefined;
@@ -73,9 +121,21 @@ function useAccountsDirectory() {
     filter,
     result,
     data,
-    mutation,
+    busy,
+    enrollInvalid,
+    setEnrollInvalid: (invalid: boolean) => {
+      if (invalid) {
+        statusMutation.reset();
+        enrollMutation.reset();
+      }
+      setEnrollInvalid(invalid);
+    },
+    statusMutation,
+    enrollMutation,
+    resetFeedback,
     navigate,
     updateStatus,
+    enrollAccount,
     page: history.length + 1,
     back: () => navigate({ ...filter, after: history.at(-1) ?? 0 }, history.slice(0, -1)),
     next: () => {
@@ -132,27 +192,67 @@ function SearchForm({
   );
 }
 
-function MutationFeedback({ mutation }: Pick<Directory, "mutation">) {
+function MutationFeedback({
+  enrollInvalid,
+  enrollErrorId,
+  enrollMutation,
+  statusMutation,
+}: Pick<Directory, "enrollInvalid" | "enrollMutation" | "statusMutation"> & {
+  enrollErrorId: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
-  const settled = mutation.isSuccess || mutation.isError;
+  const enrollSettled = enrollMutation.isSuccess || enrollMutation.isError;
+  const statusSettled = statusMutation.isSuccess || statusMutation.isError;
+  const visible = enrollInvalid || enrollSettled || statusSettled;
+
   useEffect(() => {
-    if (settled) ref.current?.focus();
-  }, [settled]);
-  if (!settled) return null;
+    if (enrollSettled || statusSettled) ref.current?.focus();
+  }, [enrollSettled, statusSettled]);
+
+  if (!visible) return null;
+
+  if (enrollInvalid) {
+    return (
+      <div className={styles.feedback} id={enrollErrorId}>
+        <InlineAlert tone="error">
+          Enter a valid Clerk user ID (for example, user_2x8kLm9pQrStUvWxYz4a).
+        </InlineAlert>
+      </div>
+    );
+  }
+
+  if (enrollSettled) {
+    return (
+      <div className={styles.feedback} ref={ref} tabIndex={-1}>
+        {enrollMutation.isError ? (
+          <InlineAlert tone="error">
+            {enrollError(enrollMutation.error, enrollMutation.variables?.userId)}
+          </InlineAlert>
+        ) : (
+          <InlineAlert tone="success">
+            Account {enrollMutation.data.userId} enrolled as{" "}
+            {STATUS_LABELS[enrollMutation.data.status]} on the Free tier.
+          </InlineAlert>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className={styles.feedback} ref={ref} tabIndex={-1}>
-      {mutation.isError ? (
-        <InlineAlert tone="error">{statusChangeError(mutation.error)}</InlineAlert>
+      {statusMutation.isError ? (
+        <InlineAlert tone="error">{statusChangeError(statusMutation.error)}</InlineAlert>
       ) : (
         <InlineAlert tone="success">
-          Account {mutation.data.userId} is now {STATUS_LABELS[mutation.data.status]}.
+          Account {statusMutation.data?.userId} is now{" "}
+          {statusMutation.data ? STATUS_LABELS[statusMutation.data.status] : "updated"}.
         </InlineAlert>
       )}
     </div>
   );
 }
 
-function Results({ result, data, mutation, updateStatus }: Directory) {
+function Results({ result, data, busy, updateStatus }: Directory) {
   if (result.isPending) return <InlineAlert>Loading accounts…</InlineAlert>;
   if (result.isError) {
     if (result.error instanceof ApiError && result.error.status === 400) {
@@ -172,17 +272,31 @@ function Results({ result, data, mutation, updateStatus }: Directory) {
     return <InlineAlert tone="error">Accounts unavailable. Refresh to retry.</InlineAlert>;
   }
   if (!data?.accounts.length) return <InlineAlert>No accounts match these filters.</InlineAlert>;
-  return (
-    <AccountList accounts={data.accounts} busy={mutation.isPending} onStatusChange={updateStatus} />
-  );
+  return <AccountList accounts={data.accounts} busy={busy} onStatusChange={updateStatus} />;
 }
 
 export function Accounts() {
   const directory = useAccountsDirectory();
-  const { result, data, filter, mutation, navigate, page, back, next } = directory;
+  const {
+    result,
+    data,
+    filter,
+    busy,
+    enrollInvalid,
+    setEnrollInvalid,
+    statusMutation,
+    enrollMutation,
+    resetFeedback,
+    enrollAccount,
+    navigate,
+    page,
+    back,
+    next,
+  } = directory;
   const sectionRef = useRef<HTMLElement>(null);
+  const enrollErrorId = useId();
 
-  if (isDenied(result.error) || isDenied(mutation.error)) {
+  if (isDenied(result.error) || isDenied(statusMutation.error) || isDenied(enrollMutation.error)) {
     return (
       <div className={styles.feedback}>
         <InlineAlert tone="error">
@@ -208,9 +322,9 @@ export function Accounts() {
         <Button
           className={layout.button}
           variant="outline"
-          disabled={mutation.isPending || result.isFetching}
+          disabled={busy || result.isFetching}
           onClick={() => {
-            mutation.reset();
+            resetFeedback();
             result.refetch();
           }}
         >
@@ -248,7 +362,20 @@ export function Accounts() {
         </div>
       )}
 
-      <MutationFeedback mutation={mutation} />
+      <EnrollAccountCard
+        busy={busy}
+        enrolling={enrollMutation.isPending}
+        errorId={enrollInvalid ? enrollErrorId : undefined}
+        onValidityChange={setEnrollInvalid}
+        onEnroll={enrollAccount}
+      />
+
+      <MutationFeedback
+        enrollInvalid={enrollInvalid}
+        enrollErrorId={enrollErrorId}
+        enrollMutation={enrollMutation}
+        statusMutation={statusMutation}
+      />
 
       <section
         className={styles.directory}
@@ -260,7 +387,7 @@ export function Accounts() {
           <h2 className={layout.serviceTitle}>Directory</h2>
           <Segments<AdminAccountSearch["status"]>
             label="Account status"
-            disabled={mutation.isPending}
+            disabled={busy}
             options={[
               { value: "all", label: "All" },
               { value: "active", label: "Active" },
@@ -273,23 +400,15 @@ export function Accounts() {
           />
         </div>
 
-        <SearchForm filter={filter} busy={mutation.isPending} apply={navigate} />
+        <SearchForm filter={filter} busy={busy} apply={navigate} />
         <Results {...directory} />
 
         <nav className={styles.pagination} aria-label="Account pages">
-          <Button
-            variant="outline"
-            disabled={mutation.isPending || page === 1}
-            onClick={() => move(back)}
-          >
+          <Button variant="outline" disabled={busy || page === 1} onClick={() => move(back)}>
             Previous
           </Button>
           <span aria-live="polite">Page {page}</span>
-          <Button
-            variant="outline"
-            disabled={mutation.isPending || !data?.hasMore}
-            onClick={() => move(next)}
-          >
+          <Button variant="outline" disabled={busy || !data?.hasMore} onClick={() => move(next)}>
             Next
           </Button>
         </nav>

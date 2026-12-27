@@ -55,6 +55,13 @@ function renderAccounts() {
 beforeEach(() => {
   vi.stubEnv("VITE_ACCOUNTS_URL", "https://accounts.example.test");
   vi.spyOn(adminApiClient, "searchAccounts").mockResolvedValue(pageOne);
+  vi.spyOn(adminApiClient, "enrollAccount").mockResolvedValue({
+    userId: "user_2x8kLm9pQrStUvWxYz4a",
+    status: "active",
+    tier: "free",
+    limits: { maxActiveKeys: 5, requestsPerDay: 1000 },
+    updatedAt: "2026-12-27T02:00:00Z",
+  });
   vi.spyOn(adminApiClient, "updateAccountStatus").mockResolvedValue({
     ...firstAccount,
     status: "suspended",
@@ -112,6 +119,64 @@ it("filters by status, validates bounded search, and paginates with cursors", as
     { status: "suspended", search: "", after: 0 },
     expect.any(AbortSignal),
   );
+});
+
+it("enrolls new active or waitlisted accounts, validates Clerk user IDs, and surfaces 409 conflicts", async () => {
+  renderAccounts();
+  expect(await screen.findByText("user_alpha")).toBeVisible();
+
+  const input = screen.getByLabelText("Clerk user ID");
+  const submit = screen.getByRole("button", { name: "Enroll account" });
+
+  // Client-side validation rejects invalid Clerk user IDs before calling the BFF.
+  fireEvent.change(input, { target: { value: "not-a-clerk-id" } });
+  fireEvent.click(submit);
+  expect(
+    await screen.findByText(
+      "Enter a valid Clerk user ID (for example, user_2x8kLm9pQrStUvWxYz4a).",
+    ),
+  ).toBeVisible();
+  expect(input).toHaveAttribute("aria-invalid", "true");
+  expect(adminApiClient.enrollAccount).not.toHaveBeenCalled();
+
+  // Valid enrollment submits trimmed userId + selected status, clears input, and refreshes list.
+  fireEvent.change(input, { target: { value: "  user_2x8kLm9pQrStUvWxYz4a  " } });
+  fireEvent.click(submit);
+  expect(
+    await screen.findByText(
+      "Account user_2x8kLm9pQrStUvWxYz4a enrolled as Active on the Free tier.",
+    ),
+  ).toBeVisible();
+  expect(adminApiClient.enrollAccount).toHaveBeenCalledWith({
+    userId: "user_2x8kLm9pQrStUvWxYz4a",
+    status: "active",
+  });
+  expect(input).toHaveValue("");
+  await waitFor(() => expect(adminApiClient.searchAccounts).toHaveBeenCalledTimes(2));
+
+  // Selecting Waitlisted updates the policy text and surfaces 409 conflict cleanly.
+  const initialStatusGroup = screen.getByRole("group", { name: "Initial status" });
+  const waitlistedRadio = initialStatusGroup.querySelector('input[value="waitlisted"]');
+  if (!waitlistedRadio) throw new Error("Missing waitlisted segment");
+  fireEvent.click(waitlistedRadio);
+  expect(
+    screen.getByText("Waitlisted accounts see the waitlist gate until activated."),
+  ).toBeVisible();
+
+  vi.mocked(adminApiClient.enrollAccount).mockRejectedValueOnce(
+    new ApiError(409, "conflict", "Account status conflict"),
+  );
+  fireEvent.change(input, { target: { value: "user_alpha" } });
+  fireEvent.click(submit);
+  expect(
+    await screen.findByText(
+      "Account user_alpha is already enrolled. Update its status in the directory below.",
+    ),
+  ).toBeVisible();
+  expect(adminApiClient.enrollAccount).toHaveBeenNthCalledWith(2, {
+    userId: "user_alpha",
+    status: "waitlisted",
+  });
 });
 
 it("requires explicit confirmation before changing status and supports Escape cancel", async () => {

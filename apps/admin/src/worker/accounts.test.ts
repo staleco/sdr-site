@@ -23,6 +23,7 @@ const page: AdminAccountPage = {
 
 const validSearch = { status: "all", search: "", after: 0 };
 const validStatusChange = { userId: "user_member_1", status: "suspended" };
+const validEnroll = { userId: "user_2x8kLm9pQrStUvWxYz4a", status: "active" as const };
 
 function setup(options: Partial<AdminBffDependencies> = {}) {
   const fetchSpy = vi.fn<ServiceFetcher["fetch"]>();
@@ -46,7 +47,7 @@ afterEach(() => {
 });
 
 describe("admin BFF account routes", () => {
-  it.each(["search", "status"])(
+  it.each(["enroll", "search", "status"])(
     "fails closed with 401/403 before touching SDR_API on %s",
     async (path) => {
       const verifySession = vi
@@ -68,6 +69,7 @@ describe("admin BFF account routes", () => {
   it("rejects cross-origin, wrong type, encoded, oversized, query-bearing, and invalid bodies", async () => {
     const { post, fetchSpy } = setup();
     for (const [path, body] of [
+      ["enroll", validEnroll],
       ["search", validSearch],
       ["status", validStatusChange],
     ] as const) {
@@ -85,6 +87,10 @@ describe("admin BFF account routes", () => {
     expect((await post("search", { ...validSearch, actor: "spoofed" })).status).toBe(400);
     expect((await post("status", { userId: "user_1", status: "admin" })).status).toBe(400);
     expect((await post("status", { userId: "../bad", status: "active" })).status).toBe(400);
+    expect((await post("enroll", { userId: "not-a-clerk-id", status: "active" })).status).toBe(400);
+    expect((await post("enroll", { userId: validEnroll.userId, status: "suspended" })).status).toBe(
+      400,
+    );
     expect((await post("status", "{bad json")).status).toBe(400);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
@@ -92,6 +98,7 @@ describe("admin BFF account routes", () => {
   it("fails closed with 503 unavailable when SDR_API is unbound", async () => {
     const { post } = setup({ sdrApi: undefined });
     for (const [path, body] of [
+      ["enroll", validEnroll],
       ["search", validSearch],
       ["status", validStatusChange],
     ] as const) {
@@ -104,12 +111,28 @@ describe("admin BFF account routes", () => {
     }
   });
 
-  it("forwards validated search and status mutations with server-derived X-SDR-Admin-Id", async () => {
+  it("forwards validated enroll, search, and status mutations with server-derived X-SDR-Admin-Id", async () => {
     const { post, fetchSpy } = setup();
+    const enrolled: AdminAccountSummary = { ...account, userId: validEnroll.userId };
     const updated: AdminAccountSummary = { ...account, status: "suspended" };
     fetchSpy
+      .mockResolvedValueOnce(Response.json({ data: enrolled }, { status: 201 }))
       .mockResolvedValueOnce(Response.json({ data: page }))
       .mockResolvedValueOnce(Response.json({ data: updated }));
+
+    const enrollRes = await post("enroll", validEnroll);
+    expect(enrollRes.status).toBe(201);
+    expect(enrollRes.headers.get("Cache-Control")).toBe("no-store");
+    await expect(enrollRes.json()).resolves.toEqual({ data: enrolled });
+    expect(fetchSpy).toHaveBeenNthCalledWith(
+      1,
+      "https://sdr-api.internal/internal/admin/accounts",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify(validEnroll),
+        headers: expect.objectContaining({ "X-SDR-Admin-Id": actor }),
+      }),
+    );
 
     const searchRes = await post("search", validSearch);
     expect(searchRes.status).toBe(200);
@@ -120,7 +143,7 @@ describe("admin BFF account routes", () => {
     );
     await expect(searchRes.json()).resolves.toEqual({ data: page });
     expect(fetchSpy).toHaveBeenNthCalledWith(
-      1,
+      2,
       "https://sdr-api.internal/internal/admin/accounts/search",
       expect.objectContaining({
         method: "POST",
@@ -133,7 +156,7 @@ describe("admin BFF account routes", () => {
     expect(statusRes.status).toBe(200);
     await expect(statusRes.json()).resolves.toEqual({ data: updated });
     expect(fetchSpy).toHaveBeenNthCalledWith(
-      2,
+      3,
       "https://sdr-api.internal/internal/admin/accounts/status",
       expect.objectContaining({
         method: "POST",
@@ -167,6 +190,15 @@ describe("admin BFF account routes", () => {
     // Reject an upstream status response that does not match the requested user/status.
     fetchSpy.mockResolvedValueOnce(Response.json({ data: { ...account, status: "active" } }));
     expect((await post("status", validStatusChange)).status).toBe(502);
+
+    // Map 409 conflict on duplicate enroll and reject mismatched enroll summary.
+    fetchSpy.mockResolvedValueOnce(new Response(leak, { status: 409 }));
+    const conflict = await post("enroll", validEnroll);
+    expect(conflict.status).toBe(409);
+    expect(await conflict.text()).not.toContain(leak);
+
+    fetchSpy.mockResolvedValueOnce(Response.json({ data: { ...account, status: "active" } }));
+    expect((await post("enroll", validEnroll)).status).toBe(502);
 
     fetchSpy.mockRejectedValueOnce(new Error(leak));
     const threw = await post("search", validSearch);

@@ -1,8 +1,10 @@
 export type {
+  AdminAccountEnroll,
   AdminAccountPage,
   AdminAccountSearch,
   AdminAccountStatusChange,
   AdminAccountSummary,
+  EnrollAccountStatus,
 } from "./admin-accounts";
 export {
   ApiError,

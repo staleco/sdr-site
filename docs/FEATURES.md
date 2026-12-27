@@ -61,7 +61,7 @@ in [ADRs](decisions/README.md).
 - [x] [B2.4 (offline)](setup/shared-auth-readiness.md#offline-acceptance): verify JWKS key rotation, bounded retries, pending-request session cancellation, link contracts and Marketing waitlist independence; live revocation delay remains a live check
 - [x] Agree on v1 named destinations (`sdr`, `sdr-admin`), `127.0.0.1` local origins, and `https://auth.staleco.com` production origin, and implement offline B3/B4 link builders and Settings handoff
 - [ ] Enable `sdr` and `sdr-admin` in `staleco/auth`'s runtime registry and validate live Dashboard, Admin (behind Access), and Marketing handoffs
-- [x] [Admin account status controls (offline)](architecture/overview.md#admin-account-status-controls) at `/accounts` with `POST /api/admin/accounts/search` and `POST /api/admin/accounts/status` (`503` fallback while `SDR_API` is unbound)
+- [x] [Admin account enrollment & status controls](architecture/overview.md#admin-account-status-controls) at `/accounts` with `POST /api/admin/accounts/enroll`, `POST /api/admin/accounts/search`, and `POST /api/admin/accounts/status` (`503` fallback while `SDR_API` is unbound)
 - [x] Verify Cloudflare Access (`SDR Admin` on `admin.sdr.staleco.com`), confirm upstream `SDR` backend `/internal/admin/accounts/*` contract, and bind `SDR_API` (`SdrInternalApi` on `sdr-api`) in Admin Wrangler config; live end-to-end verification remains after deployment
 
 ## `v0.3` — SDR API Keys & Usage Telemetry (`apps/dashboard`, Proposed in [ADR-0006](decisions/0006-accounts-dashboard-scope-and-modules.md))

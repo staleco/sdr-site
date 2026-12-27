@@ -1,6 +1,8 @@
 import {
+  type AdminAccountEnroll,
   type AdminAccountSearch,
   type AdminAccountStatusChange,
+  isAdminAccountEnroll,
   isAdminAccountPage,
   isAdminAccountSearch,
   isAdminAccountStatusChange,
@@ -253,6 +255,16 @@ export function createAdminApiClient(options: ApiClientOptions = {}) {
       const data = await postJson<unknown>("/api/admin/accounts/search", filter, signal);
       if (!isAdminAccountPage(data)) {
         throw new ApiError(502, "invalid_response", "Invalid accounts page");
+      }
+      return data;
+    },
+    enrollAccount: async (input: AdminAccountEnroll, signal?: AbortSignal) => {
+      if (!isAdminAccountEnroll(input)) {
+        throw new ApiError(400, "invalid_request", "Invalid account enrollment request");
+      }
+      const data = await postJson<unknown>("/api/admin/accounts/enroll", input, signal);
+      if (!isAdminAccountSummary(data)) {
+        throw new ApiError(502, "invalid_response", "Unconfirmed account enrollment");
       }
       return data;
     },

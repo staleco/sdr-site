@@ -24,6 +24,13 @@ export interface AdminAccountPage {
   hasMore: boolean;
 }
 
+export type EnrollAccountStatus = "active" | "waitlisted";
+
+export interface AdminAccountEnroll {
+  userId: string;
+  status: EnrollAccountStatus;
+}
+
 export interface AdminAccountStatusChange {
   userId: string;
   status: AccountStatus;
@@ -57,6 +64,20 @@ function isBoundedText(value: unknown, min: number, max: number): value is strin
 
 export function isAdminUserId(value: unknown): value is string {
   return typeof value === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(value);
+}
+
+export function isEnrollClerkUserId(value: unknown): value is string {
+  return typeof value === "string" && /^user_[a-zA-Z0-9_-]{1,123}$/.test(value);
+}
+
+export function isEnrollAccountStatus(value: unknown): value is EnrollAccountStatus {
+  return value === "active" || value === "waitlisted";
+}
+
+export function isAdminAccountEnroll(value: unknown): value is AdminAccountEnroll {
+  return (
+    isRecord(value, 2) && isEnrollClerkUserId(value.userId) && isEnrollAccountStatus(value.status)
+  );
 }
 
 export function isAdminAccountSearch(value: unknown): value is AdminAccountSearch {
