@@ -177,5 +177,5 @@ export function RootLayout() {
       )}
     </div>
   );
-  return path === "/unsubscribe" ? page : <MarketingAnalytics>{page}</MarketingAnalytics>;
+  return privateLink ? page : <MarketingAnalytics>{page}</MarketingAnalytics>;
 }

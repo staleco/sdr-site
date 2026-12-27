@@ -15,7 +15,7 @@ This directory records the durable architectural decisions made for **SDR Websit
 | [0006](0006-accounts-dashboard-scope-and-modules.md)              | Define `apps/dashboard` scope, modules, and BFF data boundaries                        | Proposed | 2026-12-20 |
 | [0007](0007-split-accounts-dashboard-and-admin-apps.md)           | Split auth (`apps/accounts`), user portal (`apps/dashboard`), and `apps/admin`         | Superseded in part by 0013, 0015, 0016 | 2026-12-20 |
 | [0008](0008-posthog-analytics-and-data-policy.md)                 | Use PostHog for opt-in product analytics and experiments                               | Superseded in part by 0009 | 2026-12-21 |
-| [0009](0009-waitlist-analytics.md)                                | Allow opt-in marketing analytics during the waitlist                                   | Accepted | 2026-12-21 |
+| [0009](0009-waitlist-analytics.md)                                | Allow opt-in marketing analytics during the waitlist                                   | Superseded by 0017 | 2026-12-21 |
 | [0010](0010-waitlist-intake.md)                                   | Store waitlist registrations in a dedicated website Worker                             | Superseded in part by 0011 | 2026-12-21 |
 | [0011](0011-waitlist-email-and-retention.md)                      | Queue waitlist receipts and remove registrations by private link                        | Superseded in part by 0012 | 2026-12-21 |
 | [0012](0012-waitlist-email-verification.md)                      | Require email confirmation before joining the waitlist                                 | Superseded in part by 0013 | 2026-12-22 |
@@ -23,6 +23,7 @@ This directory records the durable architectural decisions made for **SDR Websit
 | [0014](0014-transactional-email.md)                              | Share transactional email delivery while isolating waitlist state                       | Accepted | 2026-12-22 |
 | [0015](0015-shared-authentication.md)                           | Use Stale Co. Auth for sign-in and identity management                                  | Accepted | 2026-12-23 |
 | [0016](0016-admin-domain-email-allowlist.md)                    | Authorize `apps/admin` via verified `@staleco.com` `ADMIN_EMAILS` allowlist             | Accepted | 2026-12-26 |
+| [0017](0017-marketing-posthog-sdk-and-replay.md)                | Adopt pre-bundled `posthog-js` with cookieless replay, heatmaps, and surveys on Marketing | Accepted | 2026-12-27 |
 
 ## Adding or superseding a decision
 

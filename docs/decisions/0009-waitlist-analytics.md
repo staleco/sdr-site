@@ -1,6 +1,6 @@
 # 0009: Allow Opt-In Marketing Analytics During the Waitlist
 
-- **Status:** Accepted
+- **Status:** Superseded by [0017](0017-marketing-posthog-sdk-and-replay.md) for Marketing SDK, replay, heatmaps, surveys, and cookieless activation
 - **Date:** 2026-12-21
 
 ## Context

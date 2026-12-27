@@ -29,16 +29,16 @@ are declared in each workspace's `turbo.json`.
 | --- | --- | --- | --- | --- |
 | `VITE_AUTH_ENABLED` | Marketing, Dashboard (SPA + BFF) | Off (`false`) | `sdr-production` var (defaults to `false`) | Single pre-launch switch. Must be `"true"` to show Marketing `Sign In`/Accounts buttons, mount Clerk in Dashboard, and unlock protected Dashboard `/api/*` routes. Leaves Admin unaffected. |
 | `VITE_ACCOUNTS_URL` | Marketing, Dashboard, Admin | Dev: `http://127.0.0.1:5177`; Prod: unset | `sdr-production` var (`https://auth.staleco.com`) | Shared `staleco/auth` origin. Required HTTPS origin for Dashboard and Admin production builds; used by Marketing only when `VITE_AUTH_ENABLED="true"`. |
-| `VITE_MARKETING_URL` | Dashboard | Dev: `http://127.0.0.1:5173`; Prod: unset | `sdr-production` var (`https://sdr.staleco.com`) | Marketing origin used for Dashboard documentation (`/capabilities`) and pre-launch waitlist (`/#waitlist`) links. Required for Dashboard production builds. |
-| `VITE_DOCS_URL` | Marketing | Unset (falls back to `/capabilities`) | `sdr-production` var (optional) | Optional external or path documentation URL for Marketing `DOCS ↗` links. |
+| `VITE_MARKETING_URL` | Dashboard | Dev: `http://127.0.0.1:5173`; Prod: unset | `sdr-production` var (`https://sdr.staleco.com`) | Marketing origin used for Dashboard documentation (`/docs` fallback), legal links, and pre-launch waitlist (`/#waitlist`) links. Required for Dashboard production builds. |
+| `VITE_DOCS_URL` | Marketing, Dashboard | Unset (Marketing falls back to `/capabilities`; Dashboard falls back to `/docs`) | `sdr-production` var (`https://sdr.staleco.com/docs`) | Optional external or path documentation URL for Marketing `DOCS ↗` / `Explore Docs` and Dashboard documentation links. |
 | `VITE_CLERK_PUBLISHABLE_KEY` | Dashboard, Admin | Unset | `sdr-production` var (`pk_live_...` / `pk_test_...`) | Public Clerk publishable key. Required for Dashboard and Admin builds; also used by `securityHeadersPlugin` to derive the Clerk FAPI origin in `_headers` CSP. |
 | `VITE_WAITLIST_ORIGIN` | Marketing | Dev: `http://localhost:5173` / `127.0.0.1:5173`; Prod: unset | Fixed in `deploy.yml` (`https://sdr.staleco.com`) | Exact HTTPS origin required by the Marketing waitlist client before requesting challenges or submitting waitlist actions. |
 | `VITE_WAITLIST_INTAKE` | Marketing | Off (`false`) | `sdr-production` var (defaults to `false`) | Enables the browser Turnstile widget and `/waitlist/signup` submission in Marketing (and adds Cloudflare Turnstile to Marketing CSP). Must match `WAITLIST_INTAKE` on `sdr-email`. |
 | `VITE_TURNSTILE_SITE_KEY` | Marketing | Dev: Turnstile dummy key (`1x00000000000000000000AA`); Prod: unset | `sdr-production` var | Public Cloudflare Turnstile site key for waitlist signup. Production builds reject dummy test keys. |
 | `VITE_WAITLIST_ANALYTICS` | Marketing | Off (`false`) | `sdr-production` var (defaults to `false`) | Enables the opt-in Marketing analytics consent prompt and PostHog delivery (off by default). |
-| `VITE_POSTHOG_PROJECT_TOKEN` | Marketing | Unset | Not yet wired in `deploy.yml` | Public PostHog project token (`phc_...`) used when `VITE_WAITLIST_ANALYTICS="true"`. |
-| `VITE_POSTHOG_REGION` | Marketing | Unset | Not yet wired in `deploy.yml` | PostHog ingestion region (`eu` or `us`) used when `VITE_WAITLIST_ANALYTICS="true"`; also adds the ingest origin to Marketing CSP. |
-| `VITE_DASHBOARD_ANALYTICS` | Dashboard | Off (`false`) | Not yet wired in `deploy.yml` | Enables opt-in Dashboard analytics consent controls in Settings and `POST /api/analytics` calls (paired with `DASHBOARD_ANALYTICS` on `sdr-dashboard`). |
+| `VITE_POSTHOG_PROJECT_TOKEN` | Marketing | Unset | `sdr-production` var (optional) | Public PostHog project token (`phc_...`) used when `VITE_WAITLIST_ANALYTICS="true"`. |
+| `VITE_POSTHOG_REGION` | Marketing | Unset | `sdr-production` var (`us`) | PostHog ingestion region (`eu` or `us`) used when `VITE_WAITLIST_ANALYTICS="true"`; also adds the ingest origin to Marketing CSP. |
+| `VITE_DASHBOARD_ANALYTICS` | Dashboard | Off (`false`) | `sdr-production` var (defaults to `false`) | Enables opt-in Dashboard analytics consent controls in Settings and `POST /api/analytics` calls (paired with `DASHBOARD_ANALYTICS` on `sdr-dashboard`). |
 
 ---
 

@@ -134,24 +134,7 @@ describe("email confirmation", () => {
     );
     await act(async () => finish(result("joined")));
     expect(screen.getByRole("heading", { name: "You're on the SDR waitlist." })).toHaveFocus();
-    expect(receive).toHaveBeenCalledTimes(2);
-    const analytics = receive.mock.calls[1]?.[1];
-    expect(analytics?.referrerPolicy).toBe("no-referrer");
-    expect(JSON.parse(String(analytics?.body))).toEqual({
-      api_key: "phc_syntheticprojecttoken",
-      event: "waitlist_registration_completed",
-      distinct_id: expect.stringMatching(/^[a-f0-9-]{36}$/),
-      timestamp: expect.any(String),
-      properties: {
-        page: "verify",
-        schema_version: 3,
-        source: "marketing",
-        $ip: null,
-        $geoip_disable: true,
-        $process_person_profile: false,
-      },
-    });
-    expect(String(analytics?.body)).not.toContain(token);
+    expect(receive).toHaveBeenCalledOnce();
   });
 
   it.each([

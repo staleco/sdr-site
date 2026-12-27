@@ -67,20 +67,23 @@ payloads for growth reporting.
 
 ## Optional analytics
 
-With your consent, we use PostHog to understand which public pages people visit, whether they
-follow links to documentation and whether waitlist signups complete. We send the event type, page
-category, event time, format version and a random identifier for the visit. We do not connect that
-visit to your SDR account.
+On public marketing pages, we use PostHog in cookieless in-memory mode to understand page visits,
+interactions, click heatmaps, masked session replays, documentation handoffs, waitlist CTA clicks
+and optional in-page surveys. We do not set analytics cookies or store a persistent visitor
+identifier across browser sessions, and we do not connect marketing visits to your SDR account.
+All form inputs are masked in session replays, IP addresses are anonymized at ingestion and
+geolocation enrichment is disabled. You can opt out of marketing analytics at any time by choosing
+Cookies in the website footer.
 
 We ask separately in Dashboard Settings for permission to measure dashboard setup interactions,
 such as viewing Quick Connect options or choosing a connection method. We use an analytics-specific
 identifier instead of your account ID. For interface experiments we can record which version you
-saw. Declining analytics does not affect your access, permissions or quotas.
+saw. Declining dashboard analytics does not affect your access, permissions or quotas.
 
-We exclude sign-up, sign-in, waitlist verification and unsubscribe pages, and secret handling from
-PostHog. We do not send email addresses, profile details, API keys or their labels, authentication
-tokens, form contents, prompts, source code, query text or full URLs as analytics events. We do not
-record sessions or use advertising cookies.
+We exclude sign-up, sign-in, waitlist verification and unsubscribe pages, API key creation and
+secret handling from PostHog session replay and autocapture. We do not send email addresses,
+profile details, API keys or their labels, authentication tokens, form contents, prompts, source
+code or query text as analytics events. We do not use advertising cookies.
 
 ## Why we use and share information
 

@@ -84,6 +84,8 @@ Under **Environment variables** in `sdr-production`, configure optional Marketin
 | `VITE_WAITLIST_INTAKE` | `false` (enable only after launch checks pass) |
 | `VITE_TURNSTILE_SITE_KEY` | Public site key from the managed Turnstile widget (optional while intake is off) |
 | `VITE_WAITLIST_ANALYTICS` | `false` |
+| `VITE_POSTHOG_PROJECT_TOKEN` | Public PostHog project token (`phc_...`) for Marketing when `VITE_WAITLIST_ANALYTICS=true` |
+| `VITE_POSTHOG_REGION` | `us` (PostHog Cloud region; adds ingest host to Marketing `connect-src` when analytics is enabled) |
 | `VITE_AUTH_ENABLED` | `false` (set `true` at launch to show Marketing `Sign In` / Accounts buttons and enable Dashboard) |
 | `VITE_ACCOUNTS_URL` | `https://auth.staleco.com` (used by Marketing only when `VITE_AUTH_ENABLED=true`) |
 | `VITE_DOCS_URL` | Optional external/path docs URL (e.g. `https://sdr.staleco.com/docs`) |
@@ -102,8 +104,10 @@ Set the following **environment variables** in `sdr-production` before deploying
 | Variable | Value | Build |
 | --- | --- | --- |
 | `VITE_AUTH_ENABLED` | `false` pre-launch; `true` at launch | Marketing and Dashboard |
+| `VITE_DASHBOARD_ANALYTICS` | `false` (optional `true` when paired with `DASHBOARD_ANALYTICS=true` on `sdr-dashboard`) | Dashboard |
 | `VITE_CLERK_PUBLISHABLE_KEY` | Publishable key for the shared `staleco.com` Clerk instance | Dashboard and Admin |
 | `VITE_MARKETING_URL` | `https://sdr.staleco.com` | Dashboard |
+| `VITE_DOCS_URL` | `https://sdr.staleco.com/docs` (optional override; defaults to `/docs` on `VITE_MARKETING_URL`) | Marketing and Dashboard |
 | `VITE_ACCOUNTS_URL` | `https://auth.staleco.com` | Dashboard and Admin |
 
 The [build checks](../../apps/email/scripts/deployment.ts) reject missing inputs,

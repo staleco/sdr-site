@@ -24,33 +24,35 @@ change the setting or clear site data. It does not identify your account.
 
 ## Analytics preference
 
-Optional analytics is off unless you accept it. We do not use analytics cookies. We remember your
-choice for up to 90 days in local storage in this browser. The local preference contains only your
-decision, the policy version and the expiry time. It contains no account or visitor identifier. A
-refusal lasts as long as an acceptance.
+We do not use analytics cookies. Public marketing analytics runs in cookieless in-memory mode on
+public pages unless you opt out. If you opt out under Cookies in the website footer, we remember
+your refusal for up to 90 days in local storage in this browser. The local preference contains only
+your decision, the policy version and the expiry time, with no account or visitor identifier.
 
-If your choice expires or the policy changes materially, analytics stays off until you opt in
-again. If we cannot reliably save or read your choice, we keep analytics off.
+Dashboard analytics is off by default unless you accept it in Dashboard Settings. If your saved
+choice expires or the policy changes materially, or if we cannot reliably read browser storage,
+dashboard analytics stays off until you opt in again.
 
-## Optional analytics
+## Marketing and dashboard analytics
 
-With permission, PostHog helps us measure public page views, clicks through to documentation and
-confirmed waitlist registrations. We use a random identifier in memory to group events during your
-visit. We discard it when you withdraw consent, your choice expires or the visit ends. We do not
-use it to connect your visit to an SDR account. Dashboard analytics requires a separate choice in
-Dashboard Settings.
+On public marketing pages, PostHog uses an in-memory identifier that lasts only for the current
+page session to measure page views, clicks, heatmaps, masked session replays and optional surveys.
+We discard it when you opt out or close the page, and we do not link it to an SDR account. Private
+waitlist verification and unsubscribe links, sign-in pages and the SDR Dashboard are excluded from
+session replay and autocapture. Dashboard analytics requires a separate opt-in in Dashboard
+Settings.
 
-Analytics requests can disclose technical details such as your IP address and browser type.
-We do not use session replay or advertising cookies. The Privacy Policy explains which events
-we measure and which information we exclude.
+Analytics requests can disclose technical details such as your IP address and browser type in
+network transport, though IP addresses are anonymized and geolocation is disabled in PostHog. We
+do not use advertising cookies. The Privacy Policy explains what we measure and exclude.
 
 ## Changing your choice
 
-Choose Cookies in the website footer to accept, decline or withdraw website analytics permission,
-or open Dashboard Settings to change dashboard analytics permission. Withdrawal stops new analytics
-and clears the visit identifier. We remember your decision to keep analytics off. Withdrawal does
-not delete events already received. See the Privacy Policy or email support@sdr.staleco.com for
-information about requesting deletion.
+Choose Cookies in the website footer to opt out of (or re-enable) public marketing analytics, or
+open Dashboard Settings to change dashboard analytics permission. Opting out immediately stops new
+capture and session recording and clears the in-memory session. We remember your decision to keep
+analytics off. Opting out does not delete events already received. See the Privacy Policy or email
+support@sdr.staleco.com for information about requesting deletion.
 
 ## Browser controls
 

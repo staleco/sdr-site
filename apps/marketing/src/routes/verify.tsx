@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMarketingInteraction } from "../components/MarketingAnalytics";
 import { type Message, WaitlistMessage, failure } from "../components/WaitlistMessage";
 import { useWaitlistLink } from "../lib/use-waitlist-link";
 import { verifyEmail } from "../lib/waitlist";
@@ -59,9 +58,8 @@ const messages = {
 
 function VerificationPage() {
   const { status, confirm } = useWaitlistLink("/verify", verifyEmail, minimumVerifyingMs);
-  const track = useMarketingInteraction();
   async function join() {
-    if ((await confirm()) === "joined") track?.({ name: "waitlist_registration_completed" });
+    await confirm();
   }
   return <WaitlistMessage message={messages[status]} confirm={join} />;
 }

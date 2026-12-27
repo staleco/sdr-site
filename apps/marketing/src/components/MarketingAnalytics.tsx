@@ -1,6 +1,7 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useState } from "react";
-import { type Interaction, marketingPage } from "../lib/analytics/events";
+import type { Interaction } from "../lib/analytics/events";
+import type { PostHogLoader } from "../lib/analytics/posthog";
 import { createVisit } from "../lib/analytics/visit";
 import { AnalyticsConsent, usePreference } from "./AnalyticsConsent";
 
@@ -41,26 +42,25 @@ function ActiveVisit({ visit, children }: { visit: Visit; children: ReactNode })
   useEffect(() => {
     if (path === undefined) return;
     visit.navigate(path);
-    track({ name: "marketing_page_viewed" });
-  }, [visit, path, track]);
+  }, [visit, path]);
 
-  const ask = consent?.state === "unknown" || consent?.state === "expired";
-  const eligible = path && path !== "/verify" && marketingPage(path);
   return (
     <InteractionContext.Provider value={track}>
-      <PreferenceContext.Provider value={preference}>
-        {children}
-        {eligible && ask && <AnalyticsConsent preference={preference} banner />}
-        {eligible && consent?.state === "unavailable" && (
-          <output>Analytics is off. Check browser storage or open Cookies to try again.</output>
-        )}
-      </PreferenceContext.Provider>
+      <PreferenceContext.Provider value={preference}>{children}</PreferenceContext.Provider>
     </InteractionContext.Provider>
   );
 }
 
-export function MarketingAnalytics({ children }: { children: ReactNode }) {
+export function MarketingAnalytics({
+  children,
+  loadPostHog,
+}: {
+  readonly children: ReactNode;
+  readonly loadPostHog?: PostHogLoader;
+}) {
   const router = useRouter();
-  const [visit] = useState(() => createVisit(() => router.state.location));
+  const [visit] = useState(() =>
+    createVisit(() => router.state.location, loadPostHog ? { load: loadPostHog } : undefined),
+  );
   return visit ? <ActiveVisit visit={visit}>{children}</ActiveVisit> : children;
 }

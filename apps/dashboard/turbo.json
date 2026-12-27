@@ -5,6 +5,7 @@
       "env": [
         "CLOUDFLARE_ENV",
         "VITE_AUTH_ENABLED",
+        "VITE_DASHBOARD_ANALYTICS",
         "VITE_CLERK_PUBLISHABLE_KEY",
         "VITE_ACCOUNTS_URL",
         "VITE_MARKETING_URL",

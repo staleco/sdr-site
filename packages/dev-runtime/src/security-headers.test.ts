@@ -33,6 +33,7 @@ describe("security-headers", () => {
     expect(off).toContain("connect-src 'self';");
     expect(off).toContain("frame-src 'none';");
     expect(off).toContain("style-src-elem 'self' https://fonts.googleapis.com;");
+    expect(off).toContain("worker-src 'none'");
     expect(off).toContain("img-src 'self' data:;");
     expect(off).not.toContain("challenges.cloudflare.com");
     expect(off).not.toContain("posthog.com");
@@ -46,6 +47,8 @@ describe("security-headers", () => {
     expect(on).toContain("script-src 'self' https://challenges.cloudflare.com;");
     expect(on).toContain("frame-src https://challenges.cloudflare.com;");
     expect(on).toContain("connect-src 'self' https://eu.i.posthog.com;");
+    expect(on).toContain("worker-src 'self' blob:");
+    expect(on).toContain("style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com;");
     expect(on).not.toContain("us.i.posthog.com");
   });
 

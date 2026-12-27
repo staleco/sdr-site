@@ -1,34 +1,67 @@
 import type { AnalyticsConsent } from "./consent";
-import { createMarketingAnalytics } from "./controller";
 import { type Interaction, marketingPage } from "./events";
-import { postHogSender } from "./posthog";
+import {
+  type PostHogLoader,
+  createPostHogRuntime,
+  isPrivateAnalyticsPath,
+  readPostHogConfig,
+} from "./posthog";
 import { createAnalyticsPreferences } from "./preferences";
 
-export function createVisit(location: () => { pathname: string; searchStr: string }) {
-  const send = postHogSender(() => location().searchStr);
-  if (!send) return;
+export function isAnalyticsOptedOut(consent: AnalyticsConsent | undefined): boolean {
+  return consent?.state === "refused" || consent?.state === "withdrawn";
+}
+
+export function createVisit(
+  location: () => { pathname: string; searchStr: string },
+  options: { readonly load?: PostHogLoader } = {},
+) {
+  const config = readPostHogConfig();
+  if (!config) return;
 
   const store = createAnalyticsPreferences();
-  let navigation = { id: 0, pathname: "" };
-  const controller = createMarketingAnalytics({
-    enabled: true,
-    currentNavigation: () => navigation,
-    send,
+  const runtime = createPostHogRuntime(config, {
+    load: options.load,
+    currentPathname: () => location().pathname,
   });
+  let currentPath = location().pathname;
+  let currentConsent: AnalyticsConsent = store.read();
 
-  function track(interaction: Interaction, consent: AnalyticsConsent) {
-    const page = marketingPage(navigation.pathname);
-    if (!page || location().pathname !== navigation.pathname || consent.state !== "granted") return;
-    if (page === "verify" && interaction.name !== "waitlist_registration_completed") return;
-    // A storage event may not have reached this tab yet.
-    const saved = store.read();
-    if (saved.state !== "granted" || saved.expiresAt !== consent.expiresAt) return saved;
-    void controller.track({ ...interaction, page });
+  function sync() {
+    if (isPrivateAnalyticsPath(currentPath)) {
+      runtime.pauseForPrivateRoute();
+      return;
+    }
+    if (isAnalyticsOptedOut(currentConsent)) {
+      runtime.optOut();
+      return;
+    }
+    runtime.activate(currentPath);
+  }
+
+  function setConsent(choice: AnalyticsConsent) {
+    currentConsent = choice;
+    sync();
   }
 
   function navigate(pathname: string) {
-    if (navigation.pathname !== pathname) navigation = { id: navigation.id + 1, pathname };
+    currentPath = pathname;
+    sync();
   }
 
-  return { store, track, navigate, setConsent: controller.setConsent, dispose: controller.dispose };
+  function track(interaction: Interaction, consent: AnalyticsConsent) {
+    currentConsent = consent;
+    if (isPrivateAnalyticsPath(currentPath) || isAnalyticsOptedOut(consent)) return;
+    const page = marketingPage(currentPath);
+    if (!page || page === "verify") return;
+    const saved = store.read();
+    if (isAnalyticsOptedOut(saved)) {
+      currentConsent = saved;
+      runtime.optOut();
+      return saved;
+    }
+    runtime.capture(interaction, page);
+  }
+
+  return { store, track, navigate, setConsent, dispose: runtime.dispose };
 }

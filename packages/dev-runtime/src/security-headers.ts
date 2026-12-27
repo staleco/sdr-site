@@ -47,8 +47,12 @@ export function buildCsp(
     const intake = env.VITE_WAITLIST_INTAKE === "true";
     const posthog = postHogIngestOrigin(env);
     const scriptSrc = intake ? "'self' https://challenges.cloudflare.com" : "'self'";
+    const styleSrcElem = posthog
+      ? "'self' 'unsafe-inline' https://fonts.googleapis.com"
+      : "'self' https://fonts.googleapis.com";
     const connectSrc = posthog ? `'self' ${posthog}` : "'self'";
     const frameSrc = intake ? "https://challenges.cloudflare.com" : "'none'";
+    const workerSrc = posthog ? "'self' blob:" : "'none'";
 
     return [
       "default-src 'self'",
@@ -58,12 +62,12 @@ export function buildCsp(
       "form-action 'self'",
       `script-src ${scriptSrc}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "style-src-elem 'self' https://fonts.googleapis.com",
+      `style-src-elem ${styleSrcElem}`,
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data:",
       `connect-src ${connectSrc}`,
       `frame-src ${frameSrc}`,
-      "worker-src 'none'",
+      `worker-src ${workerSrc}`,
     ].join("; ");
   }
 

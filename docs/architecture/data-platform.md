@@ -1,10 +1,12 @@
 # SDR Data Platform and Policy
 
 **Architecture:** [ADR-0008](../decisions/0008-posthog-analytics-and-data-policy.md), amended by
-[ADR-0009](../decisions/0009-waitlist-analytics.md) for waitlist analytics.
-Public marketing collection requires both [build configuration](../setup/deployment.md#waitlist-analytics)
-and a current visitor opt-in. The [public policy](../legal/waitlist/privacy-policy.md) is distinct
-from this engineering guide.
+[ADR-0009](../decisions/0009-waitlist-analytics.md) and superseded for Marketing SDK capture by
+[ADR-0017](../decisions/0017-marketing-posthog-sdk-and-replay.md).
+Public marketing uses pre-bundled `posthog-js` (`persistence: "memory"`) when enabled by
+[build configuration](../setup/deployment.md#waitlist-analytics), with opt-out on `/cookies`.
+Dashboard remains opt-in behind the BFF relay. The [public policy](../legal/launch/privacy-policy.md)
+is distinct from this engineering guide.
 
 ## What counts as active use?
 
@@ -186,10 +188,12 @@ Explain the limits of locating expired marketing sessions without creating a new
 ## Activation and future expansion
 
 1. **Before collection:** publish the notice and controls, review PostHog Cloud
-   EU processing and any proxy, and verify network metadata (including IP address and user
-   agent), access, retention, transfers and deletion. A region selection alone is insufficient.
-   Marketing builds emit `_headers` from `VITE_WAITLIST_ANALYTICS` and `VITE_POSTHOG_REGION`
-   so `connect-src` allows the matching ingest host only when collection is enabled.
+   processing (`us` region configured for the `SDR` project, with `anonymize_ips: true`, `GeoIP`
+   disabled, and `30d` replay retention) and any proxy, and verify network metadata (including IP
+   address and user agent), access, retention, transfers and deletion. Marketing builds emit
+   `_headers` from `VITE_WAITLIST_ANALYTICS` and `VITE_POSTHOG_REGION` so `connect-src`,
+   `worker-src`, and `style-src-elem` allow pre-bundled `posthog-js` only when collection is
+   enabled while keeping `script-src` free of remote PostHog hosts.
 2. **Before rollout:** use synthetic sessions to verify no analytics traffic before consent, after
    withdrawal or on excluded routes. Inspect allowed payloads, check account switching,
    duplicate navigation and provider failure, and reconcile sample counts with known inputs.

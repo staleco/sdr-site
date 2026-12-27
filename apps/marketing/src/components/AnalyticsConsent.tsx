@@ -1,29 +1,24 @@
 import { Button } from "@staleco/sdr-components";
 import { Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnalyticsConsent as AnalyticsConsentState } from "../lib/analytics/consent";
 import { ANALYTICS_PREFERENCE_KEY, type AnalyticsPreferences } from "../lib/analytics/preferences";
+import { isAnalyticsOptedOut } from "../lib/analytics/visit";
 import styles from "./AnalyticsConsent.module.css";
 
 export interface AnalyticsConsentProps {
   readonly preference: ReturnType<typeof usePreference>;
-  readonly banner?: boolean;
 }
 
 function statusCopy(consent: AnalyticsConsentState): string {
   switch (consent.state) {
-    case "granted":
-      return `Analytics allowed until ${new Date(consent.expiresAt).toLocaleString()}.`;
     case "refused":
-      return "Analytics declined. Optional analytics is off.";
     case "withdrawn":
-      return "Consent withdrawn. Optional analytics is off.";
-    case "expired":
-      return "Your analytics preference expired. Optional analytics is off.";
-    case "unknown":
-      return "No choice saved. Optional analytics is off.";
+      return "You have opted out of marketing analytics. Capture and session replay are off.";
     case "unavailable":
-      return "We couldn’t verify your choice. Analytics is off for this visit. Check browser storage or clear site data to remove a previous choice.";
+      return "We couldn’t save your choice to browser storage. You can still opt out for this visit.";
+    default:
+      return "Marketing analytics is active in cookieless in-memory mode (autocapture, heatmaps, masked session replay, and surveys).";
   }
 }
 
@@ -32,15 +27,22 @@ export function usePreference(
   apply: (choice: AnalyticsConsentState) => void,
 ) {
   const [consent, update] = useState<AnalyticsConsentState>();
+  const inMemoryOptOut = useRef(false);
   const setConsent = useCallback(
     (choice: AnalyticsConsentState) => {
+      inMemoryOptOut.current = choice.state === "withdrawn" && store.read().state === "unavailable";
       apply(choice);
       update(choice);
     },
-    [apply],
+    [apply, store],
   );
   useEffect(() => {
-    const refresh = () => setConsent(store.read());
+    const refresh = () => {
+      const next = store.read();
+      if (next.state === "unavailable" && inMemoryOptOut.current) return;
+      apply(next);
+      update(next);
+    };
     const onStorage = (event: StorageEvent) => {
       if (event.key === ANALYTICS_PREFERENCE_KEY || event.key === null) refresh();
     };
@@ -53,79 +55,54 @@ export function usePreference(
       window.removeEventListener("focus", refresh);
       window.removeEventListener("pageshow", refresh);
     };
-  }, [store, setConsent]);
+  }, [store, apply]);
 
-  useEffect(() => {
-    if (consent?.state !== "granted") return;
-    const remaining = consent.expiresAt - Date.now();
-    const timer = setTimeout(() => setConsent(store.read()), Math.min(remaining, 2_147_483_647));
-    return () => clearTimeout(timer);
-  }, [store, consent, setConsent]);
   return { consent, setConsent, store };
 }
 
 function PreferenceActions({ consent, setConsent, store }: ReturnType<typeof usePreference>) {
-  if (consent?.state === "granted") {
+  if (isAnalyticsOptedOut(consent)) {
     return (
-      <Button variant="outline" onClick={() => setConsent(store.withdraw())}>
-        Withdraw consent
-      </Button>
-    );
-  }
-  if (consent?.state === "unavailable") {
-    return (
-      <Button variant="outline" onClick={() => setConsent(store.refuse())}>
-        Retry saving analytics off
+      <Button variant="outline" onClick={() => setConsent(store.grant())}>
+        Re-enable analytics
       </Button>
     );
   }
   return (
-    <>
-      <Button
-        variant="outline"
-        aria-label="Accept analytics"
-        onClick={() => setConsent(store.grant())}
-      >
-        Accept<span className={styles.suffix}> analytics</span>
-      </Button>
-      <Button
-        variant="outline"
-        aria-label="Reject analytics"
-        onClick={() => setConsent(store.refuse())}
-      >
-        Reject<span className={styles.suffix}> analytics</span>
-      </Button>
-    </>
+    <Button
+      variant="outline"
+      onClick={() => {
+        const saved = store.withdraw();
+        setConsent(saved.state === "unavailable" ? { state: "withdrawn" } : saved);
+      }}
+    >
+      Opt out of analytics
+    </Button>
   );
 }
 
-export function AnalyticsConsent({ preference, banner = false }: AnalyticsConsentProps) {
+export function AnalyticsConsent({ preference }: AnalyticsConsentProps) {
   if (!preference.consent) return null;
   return (
-    <section
-      className={styles.panel}
-      data-banner={banner}
-      aria-labelledby="analytics-preferences-heading"
-    >
+    <section className={styles.panel} aria-labelledby="analytics-preferences-heading">
       <div className={styles.copy}>
         <h2 id="analytics-preferences-heading" className={styles.heading}>
-          {banner ? "Allow optional analytics?" : "Analytics preferences"}
+          Analytics preferences
         </h2>
         <p className={styles.body}>
-          May we use PostHog to measure how you found SDR, which pages you visit and whether you
-          join the waitlist? We never send your email. You can change your choice anytime under
-          Cookies. We remember it for up to 90 days.
+          SDR uses PostHog in cookieless in-memory mode on public marketing pages for autocapture,
+          heatmaps, masked session replays, and optional surveys. We never set analytics cookies or
+          record private waitlist verification or unsubscribe pages. Opting out is remembered in
+          this browser for up to 90 days.
         </p>
       </div>
-      {!banner && (
-        <output aria-live="polite" className={styles.status}>
-          {statusCopy(preference.consent)}
-        </output>
-      )}
+      <output aria-live="polite" className={styles.status}>
+        {statusCopy(preference.consent)}
+      </output>
       <div className={styles.actions}>
         <PreferenceActions {...preference} />
-        <Link to={banner ? "/cookies" : "/privacy"} className={styles.link}>
-          {banner ? "Cookie policy" : "Privacy policy"}
+        <Link to="/privacy" className={styles.link}>
+          Privacy policy
         </Link>
       </div>
     </section>
