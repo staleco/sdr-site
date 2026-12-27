@@ -36,14 +36,17 @@ function buildBff(mode: string) {
   }
   return cloudflare({
     config(config) {
-      const binding = config.services?.find((service) => service.binding === "WAITLIST_ADMIN");
+      const waitlist = config.services?.find((service) => service.binding === "WAITLIST_ADMIN");
+      const sdrApi = config.services?.find((service) => service.binding === "SDR_API");
       if (
         config.name !== "sdr-admin" ||
-        binding?.service !== "sdr-email" ||
-        binding.entrypoint !== "WaitlistAdmin"
+        waitlist?.service !== "sdr-email" ||
+        waitlist.entrypoint !== "WaitlistAdmin" ||
+        sdrApi?.service !== "sdr-api" ||
+        sdrApi.entrypoint !== "SdrInternalApi"
       ) {
         throw new Error(
-          "Admin build target mismatch: expected Worker sdr-admin bound to WaitlistAdmin on sdr-email.",
+          "Admin build target mismatch: expected Worker sdr-admin bound to WaitlistAdmin on sdr-email and SdrInternalApi on sdr-api.",
         );
       }
     },

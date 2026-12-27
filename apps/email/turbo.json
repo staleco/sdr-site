@@ -5,6 +5,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/apps/admin/wrangler.jsonc",
+        "$TURBO_ROOT$/apps/dashboard/wrangler.jsonc",
         "$TURBO_ROOT$/apps/marketing/wrangler.jsonc"
       ]
     }

@@ -25,7 +25,7 @@
     ]
   },
   "services": [
-    { "binding": "WAITLIST_ADMIN", "service": "sdr-email", "entrypoint": "WaitlistAdmin" }
+    { "binding": "WAITLIST_ADMIN", "service": "sdr-email", "entrypoint": "WaitlistAdmin" },
+    { "binding": "SDR_API", "service": "sdr-api", "entrypoint": "SdrInternalApi" }
   ]
-  // Add SDR_API separately for account operations when available.
 }

@@ -113,11 +113,10 @@ private waitlist service.
 The Dashboard BFF implements `/api/keys`, `/api/keys/:id`, and `/api/usage` in
 [`sdr-api.ts`](../../apps/dashboard/src/worker/sdr-api.ts). All routes verify the
 Clerk session, return `Cache-Control: no-store`, and forward only the verified
-`userId` via `X-SDR-User-Id` to the private `SDR_API` Service Binding with a
-6,000 ms deadline. When `SDR_API` is unbound, these
-endpoints fail closed with `503 unavailable`. The upstream `SDR_API` paths and
-payloads remain a proposed internal contract until confirmed against the `SDR`
-backend repository.
+`userId` via `X-SDR-User-Id` to the private `SDR_API` Service Binding
+(`SdrInternalApi` on `sdr-api`) with a 6,000 ms deadline. When `SDR_API` is
+unbound (such as local dev without a backend), these endpoints fail closed with
+`503 unavailable`.
 
 - **`GET /api/keys`** (`200`): Returns `{ data: { keys, limits } }` with masked key
   metadata (`id`, `name`, `prefix`, `scopes`, `createdAt`, `lastUsedAt`, `expiresAt`,
@@ -245,10 +244,8 @@ The Admin BFF implements account search and status updates in
 `/api/admin/*` Clerk session and `ADMIN_USER_IDS` checks, require a matching `Origin`
 (`403`), uncompressed `application/json` (`415`), no query string (`400`), and `<= 1,024`
 bytes (`413`), return `Cache-Control: no-store`, and forward only the verified admin ID
-via `X-SDR-Admin-Id` to `SDR_API` with a 6,000 ms deadline. When `SDR_API` is unbound,
-both routes fail closed with `503 unavailable`. The upstream
-`/internal/admin/accounts/*` paths and payloads remain a proposed internal contract until
-confirmed against the `SDR` backend repository.
+via `X-SDR-Admin-Id` to `SDR_API` (`SdrInternalApi` on `sdr-api`) with a 6,000 ms
+deadline. When `SDR_API` is unbound, both routes fail closed with `503 unavailable`.
 
 | POST path | Example body | Effect |
 | --- | --- | --- |

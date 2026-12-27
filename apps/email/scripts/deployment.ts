@@ -27,17 +27,54 @@ export function readWorker(app: DeployApp) {
   return unstable_readConfig({ config, env: "" });
 }
 
-function checkAdminBinding(worker: WorkerConfig) {
-  const binding = worker.services?.[0];
+function hasExactServiceBinding(
+  services: WorkerConfig["services"],
+  expected: { binding: string; service: string; entrypoint: string },
+) {
+  const matches = (services ?? []).filter((item) => item.binding === expected.binding);
+  const binding = matches[0];
+  return (
+    matches.length === 1 &&
+    binding?.service === expected.service &&
+    binding.environment === undefined &&
+    binding.entrypoint === expected.entrypoint
+  );
+}
+
+function checkSdrApiBinding(worker: WorkerConfig) {
   if (
-    worker.services?.length !== 1 ||
-    binding?.binding !== "WAITLIST_ADMIN" ||
-    binding.service !== "sdr-email" ||
-    binding.environment !== undefined ||
-    binding.entrypoint !== "WaitlistAdmin"
+    !hasExactServiceBinding(worker.services, {
+      binding: "SDR_API",
+      service: "sdr-api",
+      entrypoint: "SdrInternalApi",
+    })
+  ) {
+    throw new Error("Expected SDR_API to target SdrInternalApi on sdr-api");
+  }
+}
+
+function checkAdminBindings(worker: WorkerConfig) {
+  if (
+    worker.services?.length !== 2 ||
+    !hasExactServiceBinding(worker.services, {
+      binding: "WAITLIST_ADMIN",
+      service: "sdr-email",
+      entrypoint: "WaitlistAdmin",
+    })
   ) {
     throw new Error("Expected WAITLIST_ADMIN to target WaitlistAdmin on sdr-email");
   }
+  checkSdrApiBinding(worker);
+}
+
+function checkDashboardBindings(worker: WorkerConfig) {
+  if (worker.d1_databases.length) {
+    throw new Error("Dashboard must not declare D1 access");
+  }
+  if (worker.services?.length !== 1) {
+    throw new Error("Dashboard must declare only the SDR_API Service Binding");
+  }
+  checkSdrApiBinding(worker);
 }
 
 function checkBff(app: "dashboard" | "admin", worker: WorkerConfig) {
@@ -49,10 +86,13 @@ function checkBff(app: "dashboard" | "admin", worker: WorkerConfig) {
     app === "admin" ? "ADMIN_ORIGIN" : "DASHBOARD_ORIGIN",
   ];
   if (app === "admin") {
-    checkAdminBinding(worker);
+    if (worker.d1_databases.length) {
+      throw new Error("Admin must not declare D1 access");
+    }
+    checkAdminBindings(worker);
     secrets.push("ADMIN_USER_IDS");
-  } else if (worker.services?.length || worker.d1_databases.length) {
-    throw new Error("Dashboard must not declare unexpected Service Bindings or D1 access");
+  } else {
+    checkDashboardBindings(worker);
   }
   if (
     !worker.main ||

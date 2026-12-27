@@ -52,7 +52,7 @@ it.each(["admin", "dashboard"] as const)("requires the issuer and own origin on 
   }
 });
 
-it("rejects an Admin build missing its Email binding or API protections", () => {
+it("rejects an Admin build missing its Email or SDR_API bindings or API protections", () => {
   const check = (override: Partial<typeof workers.admin>) =>
     deploymentWorker("admin", () => ({ ...workers.admin, ...override }));
   expect(() =>
@@ -64,6 +64,7 @@ it("rejects an Admin build missing its Email binding or API protections", () => 
           entrypoint: "WaitlistAdmin",
           environment: "production",
         },
+        { binding: "SDR_API", service: "sdr-api", entrypoint: "SdrInternalApi" },
       ],
     }),
   ).toThrow("WAITLIST_ADMIN");
@@ -71,12 +72,18 @@ it("rejects an Admin build missing its Email binding or API protections", () => 
     check({
       services: [
         { binding: "WAITLIST_ADMIN", service: "sdr-email", entrypoint: "WaitlistAdmin" },
-        { binding: "SDR_API", service: "sdr" },
+        { binding: "SDR_API", service: "sdr-api" },
       ],
+    }),
+  ).toThrow("SDR_API");
+  expect(() =>
+    check({
+      services: [{ binding: "WAITLIST_ADMIN", service: "sdr-email", entrypoint: "WaitlistAdmin" }],
     }),
   ).toThrow("WAITLIST_ADMIN");
   expect(() => check({ services: [] })).toThrow("WAITLIST_ADMIN");
   expect(() => check({ services: undefined })).toThrow("WAITLIST_ADMIN");
+  expect(() => check({ d1_databases: workers.email.d1_databases })).toThrow("D1");
   expect(() => check({ assets: workers.marketing.assets })).toThrow("API routing");
   expect(() => check({ secrets: workers.email.secrets })).toThrow("required secrets");
 });
@@ -85,7 +92,7 @@ function checkDashboard(override: Partial<typeof workers.dashboard>) {
   return deploymentWorker("dashboard", () => ({ ...workers.dashboard, ...override }));
 }
 
-it("isolates Dashboard from unexpected bindings and enforces required secrets", () => {
+it("requires SDR_API on Dashboard, blocks unexpected bindings or D1, and enforces required secrets", () => {
   expect(workers.dashboard.keep_vars).toBe(true);
   expect(workers.dashboard.secrets?.required).toEqual([
     "CLERK_SECRET_KEY",
@@ -93,7 +100,13 @@ it("isolates Dashboard from unexpected bindings and enforces required secrets", 
     "CLERK_ISSUER",
     "DASHBOARD_ORIGIN",
   ]);
-  expect(() => checkDashboard({ services: workers.admin.services })).toThrow("Service Bindings");
+  expect(() => checkDashboard({ services: [] })).toThrow("Service Binding");
+  expect(() => checkDashboard({ services: workers.admin.services })).toThrow("Service Binding");
+  expect(() =>
+    checkDashboard({
+      services: [{ binding: "SDR_API", service: "sdr-api", entrypoint: "WrongEntrypoint" }],
+    }),
+  ).toThrow("SDR_API");
   expect(() => checkDashboard({ d1_databases: workers.email.d1_databases })).toThrow("D1");
   expect(() => checkDashboard({ assets: workers.marketing.assets })).toThrow("API routing");
   expect(() => checkDashboard({ secrets: workers.email.secrets })).toThrow("required secrets");

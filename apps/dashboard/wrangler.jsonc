@@ -18,5 +18,6 @@
   },
   "secrets": {
     "required": ["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY", "CLERK_ISSUER", "DASHBOARD_ORIGIN"]
-  }
+  },
+  "services": [{ "binding": "SDR_API", "service": "sdr-api", "entrypoint": "SdrInternalApi" }]
 }

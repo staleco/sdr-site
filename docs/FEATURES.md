@@ -49,7 +49,7 @@ in [ADRs](decisions/README.md).
 - [x] [Dashboard root guard](../apps/dashboard/src/routes/__root.tsx) checks the Clerk session before loading protected routes
 - [x] `GET /api/me` integration with `SDR_API` over Cloudflare Service Binding (offline): enriches `{ userId, account }` when bound and returns `{ userId }` while unbound
 - [x] Fail-closed non-active account gates in `apps/dashboard` (offline): gates `waitlisted`, `inactive`, and `suspended` accounts from `GET /api/me` before child routes
-- [ ] Confirm upstream `SDR` backend `/internal/accounts/me` contract and verify live `SDR_API` membership gating in production
+- [x] Confirm upstream `SDR` backend `/internal/accounts/me` contract and bind `SDR_API` (`SdrInternalApi` on `sdr-api`) in Dashboard Wrangler config; live enrollment & membership gating verification remains after deployment
 - [x] [Dashboard Settings and identity summaries](architecture/overview.md#settings-and-identity-management) linking profile, provider, security, and session actions to `staleco/auth` `/manage`
 - [ ] Verify live identity changes, reverification and OAuth returns; connect SDR account deletion after the backend contract is available
 - [x] [Admin waitlist management](architecture/overview.md#waitlist-administration) with server-side authorization, optional invitations, double opt-in and removal
@@ -62,7 +62,7 @@ in [ADRs](decisions/README.md).
 - [x] Agree on v1 named destinations (`sdr`, `sdr-admin`), `127.0.0.1` local origins, and `https://auth.staleco.com` production origin, and implement offline B3/B4 link builders and Settings handoff
 - [ ] Enable `sdr` and `sdr-admin` in `staleco/auth`'s runtime registry and validate live Dashboard, Admin (behind Access), and Marketing handoffs
 - [x] [Admin account status controls (offline)](architecture/overview.md#admin-account-status-controls) at `/accounts` with `POST /api/admin/accounts/search` and `POST /api/admin/accounts/status` (`503` fallback while `SDR_API` is unbound)
-- [ ] Verify Cloudflare Access and private waitlist binding in production; confirm upstream `SDR` backend `/internal/admin/accounts/*` contract and live `SDR_API` binding before activating account status controls
+- [x] Verify Cloudflare Access (`SDR Admin` on `admin.sdr.staleco.com`), confirm upstream `SDR` backend `/internal/admin/accounts/*` contract, and bind `SDR_API` (`SdrInternalApi` on `sdr-api`) in Admin Wrangler config; live end-to-end verification remains after deployment
 
 ## `v0.3` — SDR API Keys & Usage Telemetry (`apps/dashboard`, Proposed in [ADR-0006](decisions/0006-accounts-dashboard-scope-and-modules.md))
 
@@ -75,7 +75,7 @@ in [ADRs](decisions/README.md).
 - [x] **Usage Telemetry (`GET /api/usage?window=24h|7d|30d`, offline):** BFF route, `api-client` validation, and `/usage` + Overview window-switching queries (`24h`/`7d`/`30d` series, surface breakdown, quota, per-key totals)
 - [x] **In-Flow Quick Connect:** copyable Go CLI login and MCP server (`POST /mcp`) configuration snippets with placeholder tokens (wired on Overview and key creation screens)
 - [x] **Dashboard Analytics, Feature Flags & Experiments (offline):** opt-in consent store, `Settings` controls (`VITE_DASHBOARD_ANALYTICS="true"`, off by default), `QuickConnect` events, and `POST /api/analytics` BFF relay with opaque HMAC-SHA256 IDs per [ADR-0008](decisions/0008-posthog-analytics-and-data-policy.md)
-- [ ] Confirm upstream `SDR` backend `/internal/keys` and `/internal/usage` contracts, live `SDR_API` Service Binding, and PostHog [data platform safeguards](architecture/data-platform.md) before `v0.3` activation
+- [x] Confirm upstream `SDR` backend `/internal/keys` and `/internal/usage` contracts, align scopes (`concepts:read`, `mcp:connect`, `sdr:read`, `sdr:write`), and bind `SDR_API` (`SdrInternalApi` on `sdr-api`); live deployment verification and PostHog [data platform safeguards](architecture/data-platform.md) remain before `v0.3` activation
 
 ## `v1.0` — Production Hardening
 

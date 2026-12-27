@@ -35,8 +35,15 @@ function buildBff(mode: string) {
   }
   return cloudflare({
     config(config) {
-      if (config.name !== "sdr-dashboard") {
-        throw new Error("Dashboard build target mismatch: expected Worker sdr-dashboard.");
+      const sdrApi = config.services?.find((service) => service.binding === "SDR_API");
+      if (
+        config.name !== "sdr-dashboard" ||
+        sdrApi?.service !== "sdr-api" ||
+        sdrApi.entrypoint !== "SdrInternalApi"
+      ) {
+        throw new Error(
+          "Dashboard build target mismatch: expected Worker sdr-dashboard bound to SdrInternalApi on sdr-api.",
+        );
       }
     },
   });

@@ -86,13 +86,11 @@
   Verify live Clerk actions, reverification and OAuth returns.
 - Connect SDR workspace status, limits and deletion after the backend contracts are confirmed.
   Active and restricted workspace examples use synthetic inputs only in tests.
-- Wire account provisioning in `apps/dashboard` through the `SDR_API` Cloudflare Service Binding.
-- Implemented offline Admin account status controls (`apps/admin` `/accounts`,
-  `POST /api/admin/accounts/search`, `POST /api/admin/accounts/status`, and
-  `packages/api-client` `./accounts` contracts) over the proposed `SDR_API` Service Binding
-  contract, failing closed with `503 unavailable` while `SDR_API` is unbound. Confirming
-  the upstream `SDR` backend `/internal/admin/accounts/*` contract and live `SDR_API`
-  binding/deployment checks remain open.
+- Wired `SDR_API` Cloudflare Service Binding (`service: "sdr-api"`, `entrypoint: "SdrInternalApi"`)
+  in `apps/dashboard/wrangler.jsonc` and `apps/admin/wrangler.jsonc`, aligned API key scopes to
+  `concepts:read`, `mcp:connect`, `sdr:read`, `sdr:write`, and enforced binding checks in Vite and
+  `apps/email/scripts/deployment.ts`. Live verification after redeploying `dashboard` and `admin`
+  remains open.
 
 ### Shared authentication migration
 
