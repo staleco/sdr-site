@@ -1,7 +1,7 @@
 export const NO_STORE = { "Cache-Control": "no-store" } as const;
 
 export function jsonError(
-  status: 400 | 403 | 404 | 409 | 413 | 415 | 429 | 502 | 503,
+  status: 400 | 403 | 404 | 409 | 410 | 413 | 415 | 429 | 502 | 503,
   code: string,
   message: string,
 ) {

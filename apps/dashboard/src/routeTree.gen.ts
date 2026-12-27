@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as KeysRouteImport } from './routes/keys'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as UsageRouteImport } from './routes/usage'
+import { Route as AuthDeviceRouteImport } from './routes/auth_.device'
 import { Route as KeysNewRouteImport } from './routes/keys_.new'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const UsageRoute = UsageRouteImport.update({
   path: '/usage',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthDeviceRoute = AuthDeviceRouteImport.update({
+  id: '/auth_/device',
+  path: '/auth/device',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KeysNewRoute = KeysNewRouteImport.update({
   id: '/keys_/new',
   path: '/keys/new',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/keys': typeof KeysRoute
   '/settings': typeof SettingsRoute
   '/usage': typeof UsageRoute
+  '/auth/device': typeof AuthDeviceRoute
   '/keys/new': typeof KeysNewRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/keys': typeof KeysRoute
   '/settings': typeof SettingsRoute
   '/usage': typeof UsageRoute
+  '/auth/device': typeof AuthDeviceRoute
   '/keys/new': typeof KeysNewRoute
 }
 export interface FileRoutesById {
@@ -61,14 +69,23 @@ export interface FileRoutesById {
   '/keys': typeof KeysRoute
   '/settings': typeof SettingsRoute
   '/usage': typeof UsageRoute
+  '/auth_/device': typeof AuthDeviceRoute
   '/keys_/new': typeof KeysNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/keys' | '/settings' | '/usage' | '/keys/new'
+  fullPaths:
+    '/' | '/keys' | '/settings' | '/usage' | '/auth/device' | '/keys/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/keys' | '/settings' | '/usage' | '/keys/new'
-  id: '__root__' | '/' | '/keys' | '/settings' | '/usage' | '/keys_/new'
+  to: '/' | '/keys' | '/settings' | '/usage' | '/auth/device' | '/keys/new'
+  id:
+    | '__root__'
+    | '/'
+    | '/keys'
+    | '/settings'
+    | '/usage'
+    | '/auth_/device'
+    | '/keys_/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,6 +93,7 @@ export interface RootRouteChildren {
   KeysRoute: typeof KeysRoute
   SettingsRoute: typeof SettingsRoute
   UsageRoute: typeof UsageRoute
+  AuthDeviceRoute: typeof AuthDeviceRoute
   KeysNewRoute: typeof KeysNewRoute
 }
 
@@ -109,6 +127,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UsageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth_/device': {
+      id: '/auth_/device'
+      path: '/auth/device'
+      fullPath: '/auth/device'
+      preLoaderRoute: typeof AuthDeviceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/keys_/new': {
       id: '/keys_/new'
       path: '/keys/new'
@@ -124,6 +149,7 @@ const rootRouteChildren: RootRouteChildren = {
   KeysRoute: KeysRoute,
   SettingsRoute: SettingsRoute,
   UsageRoute: UsageRoute,
+  AuthDeviceRoute: AuthDeviceRoute,
   KeysNewRoute: KeysNewRoute,
 }
 export const routeTree = rootRouteImport

@@ -17,6 +17,16 @@ import type {
   UsageWindowParam,
 } from "./types";
 
+export {
+  DEVICE_AUTH_STATUSES,
+  isApproveDeviceAuthRequest,
+  isApproveDeviceAuthResponse,
+  isDeviceAuthSessionResponse,
+  isDeviceAuthStatus,
+  isDeviceUserCode,
+  normalizeDeviceUserCode,
+} from "./device-auth";
+
 export const API_KEY_SCOPES: readonly ApiKeyScope[] = [
   "concepts:read",
   "mcp:connect",

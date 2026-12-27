@@ -12,19 +12,39 @@ import { NO_STORE, createDeadline, jsonError, readJsonBody } from "./http";
 import type { ServiceFetcher } from "./types";
 
 const UPSTREAM_ORIGIN = "https://sdr-api.internal";
-const UPSTREAM_TIMEOUT_MS = 6000;
-const MAX_REQUEST_BYTES = 1024;
+export const UPSTREAM_TIMEOUT_MS = 6000;
+export const MAX_REQUEST_BYTES = 1024;
 
-const unavailable = () => jsonError(503, "unavailable", "Account backend unavailable");
+export const unavailable = () => jsonError(503, "unavailable", "Account backend unavailable");
 
 function mapUpstreamError(status: number) {
   if (status === 400) return jsonError(400, "invalid_request", "Invalid request");
   if (status === 403) return jsonError(403, "forbidden", "Account access required");
   if (status === 404) return jsonError(404, "not_found", "Resource not found");
   if (status === 409) return jsonError(409, "conflict", "Request conflict");
+  if (status === 410) return jsonError(410, "expired", "Resource expired");
   if (status === 429) return jsonError(429, "rate_limited", "Too many requests");
   if (status === 503) return unavailable();
   return jsonError(502, "bad_gateway", "Upstream service error");
+}
+
+export interface UpstreamErrorHint {
+  code?: string;
+  message?: string;
+}
+
+function readErrorHint(payload: unknown): UpstreamErrorHint | undefined {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload) || !("error" in payload)) {
+    return undefined;
+  }
+  const error = (payload as { error: unknown }).error;
+  if (!error || typeof error !== "object" || Array.isArray(error)) return undefined;
+  const code = (error as { code?: unknown }).code;
+  const message = (error as { message?: unknown }).message;
+  return {
+    code: typeof code === "string" ? code : undefined,
+    message: typeof message === "string" ? message : undefined,
+  };
 }
 
 function unwrapData(payload: unknown): unknown {
@@ -34,9 +54,9 @@ function unwrapData(payload: unknown): unknown {
   return (payload as { data: unknown }).data;
 }
 
-type UpstreamResult<T> = { ok: true; data: T } | { ok: false; response: Response };
+export type UpstreamResult<T> = { ok: true; data: T } | { ok: false; response: Response };
 
-async function fetchUpstream<T>(
+export async function fetchUpstream<T>(
   sdrApi: ServiceFetcher,
   request: Request,
   userId: string,
@@ -44,8 +64,9 @@ async function fetchUpstream<T>(
     method: "GET" | "POST" | "DELETE";
     path: string;
     body?: string;
+    allowNoContent?: boolean;
     validate: (data: unknown) => data is T;
-    mapStatus?: (status: number) => Response | undefined;
+    mapStatus?: (status: number, hint?: UpstreamErrorHint) => Response | undefined;
   },
 ): Promise<UpstreamResult<T>> {
   const deadline = createDeadline(request.signal, UPSTREAM_TIMEOUT_MS);
@@ -72,12 +93,15 @@ async function fetchUpstream<T>(
       signal: deadline.signal,
     });
     if (!upstream.ok) {
+      const hint = target.mapStatus
+        ? readErrorHint(await upstream.json().catch(() => null))
+        : undefined;
       return {
         ok: false,
-        response: target.mapStatus?.(upstream.status) ?? mapUpstreamError(upstream.status),
+        response: target.mapStatus?.(upstream.status, hint) ?? mapUpstreamError(upstream.status),
       };
     }
-    if (target.method === "DELETE" && upstream.status === 204) {
+    if ((target.method === "DELETE" || target.allowNoContent) && upstream.status === 204) {
       const ok = { ok: true };
       return target.validate(ok)
         ? { ok: true, data: ok }
@@ -102,7 +126,7 @@ async function fetchUpstream<T>(
   }
 }
 
-function isOkResponse(value: unknown): value is { ok: true } {
+export function isOkResponse(value: unknown): value is { ok: true } {
   return !!value && typeof value === "object" && (value as { ok?: unknown }).ok === true;
 }
 

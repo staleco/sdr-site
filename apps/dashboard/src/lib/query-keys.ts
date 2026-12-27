@@ -18,3 +18,9 @@ export const usageKeys = {
   summary: (sessionId: string, range: string) =>
     [...usageKeys.all(), "summary", sessionId, range] as const,
 };
+
+export const deviceAuthKeys = {
+  all: () => ["device-auth"] as const,
+  session: (sessionId: string, userCode: string) =>
+    [...deviceAuthKeys.all(), "session", sessionId, userCode] as const,
+};

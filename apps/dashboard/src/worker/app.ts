@@ -1,6 +1,7 @@
 import type { ApiDataEnvelope, ApiErrorEnvelope, HealthResponse } from "@staleco/sdr-api-client";
 import { Hono, type MiddlewareHandler } from "hono";
 import { handleAnalyticsEvent } from "./analytics";
+import { handleApproveDeviceAuth, handleDenyDeviceAuth, handleGetDeviceAuth } from "./device-auth";
 import {
   handleAccountMe,
   handleCreateKey,
@@ -82,6 +83,7 @@ export function createBffApp(deps: BffDependencies) {
     "/api/keys/*",
     "/api/usage",
     "/api/analytics",
+    "/api/device-auth/*",
   ] as const) {
     app.use(path, requireAuthEnabled, requireSession);
   }
@@ -97,6 +99,15 @@ export function createBffApp(deps: BffDependencies) {
   app.get("/api/usage", (c) => handleUsage(c.req.raw, c.get("userId"), deps.sdrApi));
   app.post("/api/analytics", (c) =>
     handleAnalyticsEvent(c.req.raw, c.get("userId"), deps.sdrApi, deps.analytics),
+  );
+  app.get("/api/device-auth/:userCode", (c) =>
+    handleGetDeviceAuth(c.req.raw, c.req.param("userCode"), c.get("userId"), deps.sdrApi),
+  );
+  app.post("/api/device-auth/:userCode/approve", (c) =>
+    handleApproveDeviceAuth(c.req.raw, c.req.param("userCode"), c.get("userId"), deps.sdrApi),
+  );
+  app.post("/api/device-auth/:userCode/deny", (c) =>
+    handleDenyDeviceAuth(c.req.raw, c.req.param("userCode"), c.get("userId"), deps.sdrApi),
   );
 
   app.all("/api/*", (c) => {

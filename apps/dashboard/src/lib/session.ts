@@ -4,6 +4,11 @@ import { redirect } from "@tanstack/react-router";
 import type { Workspace } from "../settings/workspace";
 import { dashboardSignInUrl } from "./accounts-url";
 import { apiClient } from "./api";
+import {
+  consumePendingDeviceAuth,
+  isDeviceAuthPath,
+  savePendingDeviceAuth,
+} from "./pending-device-auth";
 import { accountKeys } from "./query-keys";
 
 export interface Session {
@@ -34,9 +39,10 @@ export function sessionQuery({ userId, sessionId }: Session) {
 
 export async function requireSession(
   { session, queryClient }: DashboardRouterContext,
-  location: { pathname: string },
+  location: { pathname: string; searchStr?: string },
 ) {
   if (!session) {
+    savePendingDeviceAuth(location.pathname, location.searchStr);
     throw redirect({ href: dashboardSignInUrl(location.pathname) });
   }
   try {
@@ -48,6 +54,18 @@ export async function requireSession(
       "session_unavailable",
       "Session verification failed",
     );
+  }
+  const pending = consumePendingDeviceAuth();
+  if (pending) {
+    const onDevicePage = isDeviceAuthPath(location.pathname);
+    const hasQueryCode = new URLSearchParams(location.searchStr ?? "").has("code");
+    if (!onDevicePage || (!hasQueryCode && pending.code)) {
+      throw redirect({
+        to: "/auth/device",
+        search: pending.code ? { code: pending.code } : {},
+        replace: true,
+      });
+    }
   }
   return { session };
 }

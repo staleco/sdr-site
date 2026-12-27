@@ -116,6 +116,23 @@ export interface UsageTelemetryResponse {
 
 export type QuickConnectMethod = "cli" | "mcp";
 
+export type DeviceAuthStatus = "pending" | "approved" | "denied" | "consumed";
+
+export interface DeviceAuthSessionResponse {
+  userCode: string;
+  clientName: string;
+  requestedScopes: ApiKeyScope[];
+  status: DeviceAuthStatus;
+  expiresAt: string;
+}
+
+export type ApproveDeviceAuthRequest = CreateApiKeyRequest;
+
+export interface ApproveDeviceAuthResponse {
+  userCode: string;
+  status: "approved";
+}
+
 export type DashboardAnalyticsEvent =
   | { name: "quick_connect_viewed"; occurredAt: string }
   | { name: "quick_connect_selected"; method: QuickConnectMethod; occurredAt: string }

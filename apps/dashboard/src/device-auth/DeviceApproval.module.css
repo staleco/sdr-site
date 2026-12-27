@@ -1,0 +1,237 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: max(100%, 48rem);
+}
+
+.back {
+  border: var(--rule);
+  padding: var(--sdr-space-2-5) var(--sdr-space-3-5);
+  color: var(--sdr-ink-primary);
+  text-decoration: none;
+  font: var(--sdr-type-mono-data-11);
+}
+
+.back:hover {
+  border-color: currentColor;
+}
+
+.columns {
+  --inset: var(--sdr-space-10);
+  --stack: var(--sdr-space-6);
+  flex: 1;
+  display: grid;
+  grid-template-columns: 620fr 520fr;
+}
+
+.primary,
+.summary,
+.form,
+.fields,
+.outcome {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--stack);
+}
+
+.primary,
+.summary {
+  position: relative;
+  padding: calc(var(--sdr-space-8) - var(--sdr-space-half)) var(--inset) var(--sdr-space-8)
+    var(--edge);
+}
+
+.summary {
+  padding-inline: var(--inset) var(--edge);
+  border-left: var(--rule);
+  background-image: var(--sdr-mesh-lines), var(--sdr-celadon);
+  background-size: var(--sdr-mesh-sizes), 100% 100%;
+  gap: var(--sdr-space-5);
+}
+
+.title,
+.actions,
+.expiry > div,
+.outcomeActions {
+  display: flex;
+  gap: var(--sdr-space-3);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.outcomeActions {
+  justify-content: flex-start;
+}
+
+.title {
+  padding-bottom: var(--sdr-space-3);
+  border-bottom: var(--sdr-rule) solid var(--sdr-border-strong);
+  color: var(--sdr-ink-secondary);
+  font: var(--sdr-type-mono-data-11);
+}
+
+.title h2 {
+  margin: 0;
+  font: var(--sdr-type-heading-section-18);
+  letter-spacing: var(--sdr-tracking-heading-section-18);
+  color: var(--sdr-ink-primary);
+  text-transform: uppercase;
+}
+
+.title span {
+  color: var(--sdr-accent-ochre-ink);
+}
+
+.form {
+  flex: 1;
+}
+
+.fields,
+.scopes {
+  margin: 0;
+  padding: 0;
+  border: none;
+  font: var(--sdr-type-label-strong-13);
+}
+
+.fields input[type="text"] {
+  min-height: var(--sdr-space-11);
+  border-radius: 0;
+  border-color: var(--sdr-border-strong);
+  padding-inline: var(--sdr-space-3-5);
+  font: var(--sdr-type-mono-data-13);
+}
+
+html:not([data-theme="light"]) .fields input[type="text"] {
+  border-color: var(--sdr-border-control);
+}
+
+.fields > div small {
+  font: var(--sdr-type-nav-default-12);
+}
+
+.fields > div small:not([role]) {
+  color: var(--sdr-ink-secondary);
+}
+
+.scopes,
+.expiry {
+  display: grid;
+  gap: var(--sdr-space-2);
+  min-width: 0;
+}
+
+.scopes legend {
+  padding: 0;
+  margin-bottom: var(--sdr-space-2);
+  width: 100%;
+}
+
+.scopes legend span {
+  float: right;
+  color: var(--sdr-accent-mint-strong);
+  font: var(--sdr-type-mono-data-11);
+}
+
+.expiry > div span {
+  font: var(--sdr-type-mono-data-11);
+  color: var(--sdr-ink-secondary);
+}
+
+.expiry fieldset label {
+  flex: 1 1 0;
+  padding-inline: var(--sdr-space-1);
+  background: var(--sdr-bg-input);
+  border-color: var(--sdr-border-subtle);
+  white-space: nowrap;
+}
+
+.expiry label:has(:checked) {
+  box-shadow: inset 0 3px var(--sdr-mint);
+}
+
+.actions {
+  margin-top: auto;
+  border-top: var(--rule);
+  padding-top: var(--sdr-space-4-5);
+  justify-content: flex-start;
+}
+
+.inlineLink {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.codeCard {
+  padding: var(--sdr-space-5);
+  background: var(--sdr-bg-code-plate);
+  border: var(--sdr-rule) solid var(--sdr-gunmetal);
+  border-top: var(--sdr-rule-strong) solid var(--sdr-mint);
+  display: grid;
+  gap: var(--sdr-space-2);
+}
+
+.codeLabel {
+  font: var(--sdr-type-mono-label-10);
+  letter-spacing: var(--sdr-tracking-mono-label-10);
+  color: var(--sdr-silver-muted);
+}
+
+.codeValue {
+  font-family: var(--sdr-font-mono);
+  font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+  letter-spacing: 0.14em;
+  color: var(--sdr-ink-on-dark);
+}
+
+.rows {
+  display: grid;
+}
+
+.loading,
+.outcomeNote,
+.securityNote {
+  margin: 0;
+  font: var(--sdr-type-body-reading-14);
+  color: var(--sdr-ink-secondary);
+}
+
+.loading code,
+.outcomeNote code {
+  font-family: var(--sdr-font-mono);
+  color: var(--sdr-ink-primary);
+}
+
+@media (width < 75rem) {
+  .page {
+    min-height: 100%;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    --inset: var(--edge);
+  }
+
+  .primary,
+  .summary {
+    padding-block: var(--sdr-space-6) var(--sdr-space-7);
+  }
+
+  .summary {
+    border-left: 0;
+    border-top: var(--rule);
+  }
+}
+
+@media (width < 48rem) {
+  .title h2 {
+    font: var(--sdr-type-heading-section-16);
+  }
+
+  .expiry fieldset label {
+    flex-basis: 27%;
+  }
+}

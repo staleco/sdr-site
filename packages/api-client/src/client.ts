@@ -11,12 +11,16 @@ import {
 import {
   isAccountSessionResponse,
   isApiKeyInventoryResponse,
+  isApproveDeviceAuthRequest,
+  isApproveDeviceAuthResponse,
   isCreateApiKeyRequest,
   isCreateApiKeyResponse,
   isDashboardAnalyticsEvent,
+  isDeviceAuthSessionResponse,
   isUsageTelemetryResponse,
   isUsageWindow,
   isValidKeyId,
+  normalizeDeviceUserCode,
 } from "./dashboard";
 import type {
   AccountSessionResponse,
@@ -24,9 +28,12 @@ import type {
   ApiDataEnvelope,
   ApiErrorEnvelope,
   ApiKeyInventoryResponse,
+  ApproveDeviceAuthRequest,
+  ApproveDeviceAuthResponse,
   CreateApiKeyRequest,
   CreateApiKeyResponse,
   DashboardAnalyticsEvent,
+  DeviceAuthSessionResponse,
   HealthResponse,
   UsageTelemetryResponse,
   UsageWindowParam,
@@ -216,6 +223,72 @@ export function createApiClient(options: ApiClientOptions = {}) {
         referrerPolicy: "strict-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(event),
+        signal,
+      });
+    },
+    getDeviceAuthSession: async (
+      userCode: string,
+      signal?: AbortSignal,
+    ): Promise<DeviceAuthSessionResponse> => {
+      const normalized = normalizeDeviceUserCode(userCode);
+      if (!normalized) {
+        throw new ApiError(400, "invalid_request", "Enter a valid 8-character device code");
+      }
+      const data = await request<unknown>(`/api/device-auth/${encodeURIComponent(normalized)}`, {
+        cache: "no-store",
+        redirect: "error",
+        signal,
+      });
+      if (!isDeviceAuthSessionResponse(data)) {
+        throw new ApiError(502, "invalid_response", "Invalid device login session response");
+      }
+      return data;
+    },
+    approveDeviceAuth: async (
+      userCode: string,
+      input: ApproveDeviceAuthRequest,
+      signal?: AbortSignal,
+    ): Promise<ApproveDeviceAuthResponse> => {
+      const normalized = normalizeDeviceUserCode(userCode);
+      if (!normalized) {
+        throw new ApiError(400, "invalid_request", "Enter a valid 8-character device code");
+      }
+      if (!isApproveDeviceAuthRequest(input)) {
+        throw new ApiError(400, "invalid_request", "Invalid key configuration");
+      }
+      const data = await request<unknown>(
+        `/api/device-auth/${encodeURIComponent(normalized)}/approve`,
+        {
+          method: "POST",
+          mode: "same-origin",
+          redirect: "error",
+          cache: "no-store",
+          referrerPolicy: "strict-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: input.name.trim(),
+            scopes: input.scopes,
+            expiration: input.expiration,
+          }),
+          signal,
+        },
+      );
+      if (!isApproveDeviceAuthResponse(data)) {
+        throw new ApiError(502, "invalid_response", "Invalid device approval response");
+      }
+      return data;
+    },
+    denyDeviceAuth: async (userCode: string, signal?: AbortSignal): Promise<void> => {
+      const normalized = normalizeDeviceUserCode(userCode);
+      if (!normalized) {
+        throw new ApiError(400, "invalid_request", "Enter a valid 8-character device code");
+      }
+      await request<void>(`/api/device-auth/${encodeURIComponent(normalized)}/deny`, {
+        method: "POST",
+        mode: "same-origin",
+        redirect: "error",
+        cache: "no-store",
+        referrerPolicy: "strict-origin",
         signal,
       });
     },

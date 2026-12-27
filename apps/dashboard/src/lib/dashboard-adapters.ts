@@ -30,7 +30,7 @@ const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-const SCOPE_OPTIONS: KeySnapshot["scopes"] = [
+export const SCOPE_OPTIONS: KeySnapshot["scopes"] = [
   {
     value: "concepts:read",
     description: "Read catalog concepts, architectures, search, and recommendations.",
@@ -96,7 +96,7 @@ function formatStatusExpiry(
   return { expires: `${daysLeft}d left`, expiring: daysLeft <= EXPIRING_SOON_DAYS };
 }
 
-function buildExpirations(nowMs: number): [Expiration, ...Expiration[]] {
+export function buildExpirations(nowMs: number): [Expiration, ...Expiration[]] {
   const [first, ...rest] = EXPIRATION_DAYS.map((entry) => ({
     value: entry.value,
     label: entry.label,

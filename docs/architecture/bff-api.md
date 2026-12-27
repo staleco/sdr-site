@@ -142,6 +142,23 @@ unbound (such as local dev without a backend), these endpoints fail closed with
   `{ data: { ok: true } }` on upstream `200`/`204`.
 - **`GET /api/usage`** (`200`): Accepts optional `?window=24h|7d|30d` (default `30d`;
   rejects extra or unknown params with `400`). Returns `{ data: { window, quota, totals, series, byKey } }`.
+- **`GET /api/device-auth/:userCode`** (`200`): Implemented in
+  [`device-auth.ts`](../../apps/dashboard/src/worker/device-auth.ts). Normalizes an
+  8-character pairing code to `XXXX-XXXX` (`400` on invalid code or query string),
+  forwards `GET /internal/device-auth/:userCode` with `X-SDR-User-Id`, validates exact
+  5-key `{ userCode, clientName, requestedScopes, status, expiresAt }` (`502` on extra
+  or malformed fields), and maps `400`, `403`, and `404`.
+- **`POST /api/device-auth/:userCode/approve`** (`200`): Requires matching `Origin`
+  (`403`), uncompressed `application/json` (`415`), no query string (`400`), `<= 1,024`
+  bytes (`413`), valid `userCode` (`400`), and exact 3-key `{ name, scopes, expiration }`
+  (`400`). Forwards `POST /internal/device-auth/:userCode/approve` with `X-SDR-User-Id`,
+  validates exact 2-key `{ userCode, status: "approved" }` (never exposes a plaintext
+  API key to the browser), and maps `409` into allowlisted `key_limit_reached` vs
+  `already_finalized` plus `410 expired`.
+- **`POST /api/device-auth/:userCode/deny`** (`204`): Requires matching `Origin`
+  (`403`), no query string (`400`), and valid `userCode` (`400`). Forwards
+  `POST /internal/device-auth/:userCode/deny` with `X-SDR-User-Id` and returns `204`
+  with `Cache-Control: no-store` (mapping `400`, `404`, and `410`).
 - **`POST /api/analytics`** (`204`): Optional opt-in telemetry relay implemented in
   [`analytics.ts`](../../apps/dashboard/src/worker/analytics.ts). Requires a verified
   session (`401`), matching `Origin` (`403`), uncompressed `application/json` `<= 1,024`
