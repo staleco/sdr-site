@@ -166,12 +166,12 @@
 .waitlistNote {
   margin: 0;
   font: var(--sdr-type-mono-light-reading-12);
-  text-align: right;
+  text-align: left;
   color: var(--field-color, var(--sdr-color-text));
 }
 
 .submitAction {
-  align-self: flex-end;
+  align-self: flex-start;
   min-width: 9.8125rem;
 }
 
@@ -308,7 +308,6 @@
   }
 
   .waitlistNote {
-    text-align: left;
     text-wrap: balance;
     font: var(--sdr-type-mono-light-reading-11);
     min-height: 2lh;
