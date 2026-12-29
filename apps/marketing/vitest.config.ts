@@ -6,5 +6,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
+    // Keep browser-bound GSAP state inside each isolated test environment.
+    server: { deps: { inline: ["gsap", "@gsap/react"] } },
   },
 });

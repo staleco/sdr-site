@@ -1,15 +1,17 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { afterAll, afterEach } from "vitest";
 
 afterEach(() => {
   cleanup();
 });
 
-afterAll(() => {
-  ScrollTrigger.disable();
-});
+export function stopTestAnimations() {
+  ScrollTrigger.disable(true, true);
+  gsap.ticker.sleep();
+}
+
+afterAll(stopTestAnimations);
 
 Object.defineProperty(window, "scrollTo", {
   value: () => {},
@@ -29,3 +31,8 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => false,
   }),
 });
+
+// ScrollTrigger reads matchMedia while registering, so install browser shims first.
+const { default: gsap } = await import("gsap");
+const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+gsap.registerPlugin(ScrollTrigger);
